@@ -1,15 +1,15 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, ShieldCheck, LocateFixed, Settings2, CheckCircle2, Bell } from 'lucide-react'
-import MapView, { MAP_TOP } from './Map.jsx'
+import MapView, { MAP_TOP, PIN_SVG } from './Map.jsx'
 import { AppCtx, IconButton, Frozen } from './ui.jsx'
 import { fx, unlockAudio } from './feedback.js'
 import {
   CURRENT, MEETING, PLACES, CAPTAIN, CAPTAIN_START, SEARCH_CARS, PRICE_LOCK_SEC, FREE_CANCEL_SEC,
   FREE_WAIT_SEC, addressAt, fmtTime,
 } from './data.js'
-import { bez, bezAngle, splitFrom, toD, chainD, bbox, dist, curveBetween } from './geo.js'
-import { captainCurve, finalPrice, minutesAr, placeOf, tripMinutes } from './logic.js'
+import { distM, offsetM, along, rest, route, reverse, curve } from './geo.js'
+import { finalPrice, minutesAr, placeOf, tripMinutes } from './logic.js'
 import HomeSheet from './screens/Home.jsx'
 import PickSheet from './screens/Pick.jsx'
 import ConfirmSheet from './screens/Confirm.jsx'
@@ -30,6 +30,10 @@ function initialState(scen = {}) {
     searchFor: 'dest', // dest | stop
     query: '',
     pick: null, // { for, center, addr, moving }
+    homeTarget: 'pickup', // which point the map's center pin moves on the first screen
+    pinMoving: false,
+    routeInfo: null, // { key, coords, km, min, real } pickup → stops → destination
+    capRoute: null, // captain → pickup
     dest: null,
     stops: [],
     rideType: 'regular',
@@ -178,21 +182,58 @@ export default function App() {
         const st = sRef.current
         let center
         if (forWhat === 'pickup' || forWhat === 'tripPickup') center = (forWhat === 'tripPickup' ? st.trip?.meet : st.pickup?.pos) ?? CURRENT.pos
-        else center = st.dest?.pos ?? { x: (st.pickup?.pos ?? CURRENT.pos).x - 60, y: (st.pickup?.pos ?? CURRENT.pos).y - 80 }
+        else center = st.dest?.pos ?? offsetM(st.pickup?.pos ?? CURRENT.pos, -300, 600)
         fx.open()
+        a.resolvePick(center)
         set({
-          pick: { for: forWhat, center, start: center, addr: addressAt(center), moving: false },
+          pick: { for: forWhat, center, start: center, addr: addressAt(center), moving: false, resolving: true },
           homeMode: forWhat === 'tripPickup' ? st.homeMode : 'default',
           sheet: null,
         })
       },
-      pickMoveStart() {
-        set((p) => (p.pick ? { pick: { ...p.pick, moving: true } } : {}))
+      resolvePick(center) {
+        reverse(center).then((addr) => set((p) => (p.pick && p.pick.center === center ? { pick: { ...p.pick, addr, resolving: false } } : {})))
       },
-      pickMoveEnd(center) {
+      // The map was dragged by the person.
+      mapMoveStart() {
+        const st = sRef.current
+        if (st.pick) set((p) => ({ pick: { ...p.pick, moving: true } }))
+        else if (st.phase === 'home' && st.homeMode === 'default') set({ pinMoving: true })
+      },
+      mapMoveEnd(center) {
+        const st = sRef.current
+        if (st.pick) {
+          fx.drop()
+          set((p) => ({ pick: { ...p.pick, center, moving: false, resolving: true } }))
+          a.resolvePick(center)
+          return
+        }
+        if (st.phase !== 'home' || st.homeMode !== 'default') return
         fx.drop()
-        set((p) => (p.pick ? { pick: { ...p.pick, center, moving: false, resolving: true } } : {}))
-        setTimeout(() => set((p) => (p.pick ? { pick: { ...p.pick, addr: addressAt(p.pick.center), resolving: false } } : {})), 450)
+        if (st.homeTarget === 'dest') a.setDestAt(center)
+        else a.setPickupAt(center)
+      },
+      setPickupAt(center) {
+        const pickup = { id: 'pin-' + Date.now(), name: 'نحدد العنوان...', sub: '', short: '', pos: center, resolving: true }
+        set({ pinMoving: false, pickup, pickupKind: 'custom' })
+        reverse(center).then((addr) => set((p) => (p.pickup?.id === pickup.id ? { pickup: { ...p.pickup, ...addr, short: addr.name, sub: addr.sub, resolving: false } } : {})))
+      },
+      setDestAt(center) {
+        const st = sRef.current
+        const km = (distM(st.pickup?.pos ?? CURRENT.pos, center) * 1.3) / 1000
+        const dest = { id: 'pin-' + Date.now(), name: 'نحدد العنوان...', sub: '', short: '', pos: center, base: Math.max(12, Math.round(8 + km * 1.25)), km: Math.round(km * 10) / 10, min: Math.max(4, Math.round(km * 2)), resolving: true }
+        set({ pinMoving: false, dest })
+        reverse(center).then((addr) => set((p) => (p.dest?.id === dest.id ? { dest: { ...p.dest, name: addr.name, short: addr.name, sub: addr.sub, resolving: false } } : {})))
+      },
+      setHomeTarget(t) {
+        const st = sRef.current
+        if (st.homeTarget === t) {
+          if (t === 'dest') a.openSearch('dest')
+          return
+        }
+        fx.select()
+        set({ homeTarget: t })
+        if (t === 'dest' && !st.dest) a.setDestAt(offsetM(st.pickup?.pos ?? CURRENT.pos, -350, 700))
       },
       cancelPick() {
         fx.close()
@@ -201,7 +242,8 @@ export default function App() {
       confirmPick() {
         const st = sRef.current
         const pk = st.pick
-        const place = { id: 'custom-' + Date.now(), name: pk.addr.name, sub: pk.addr.sub, short: pk.addr.name, pos: pk.center, base: 22 + Math.round(dist(pk.center, CURRENT.pos) / 30), min: 12 + Math.round(dist(pk.center, CURRENT.pos) / 25) }
+        const km = (distM(pk.center, st.pickup?.pos ?? CURRENT.pos) * 1.3) / 1000
+        const place = { id: 'custom-' + Date.now(), name: pk.addr.name, sub: pk.addr.sub, short: pk.addr.name, pos: pk.center, base: Math.max(12, Math.round(8 + km * 1.25)), km: Math.round(km * 10) / 10, min: Math.max(4, Math.round(km * 2)) }
         fx.confirm()
         if (pk.for === 'pickup') {
           set({ pickup: { ...place, sub: 'مكان ركوب حددته على الخريطة' }, pickupKind: 'custom', pick: null })
@@ -212,12 +254,12 @@ export default function App() {
           set({ stops: [...st.stops, place], pick: null, homeMode: 'default', query: '' })
           toast('انضافت وقفة')
         } else if (pk.for === 'tripPickup') {
-          const moved = dist(pk.center, st.trip.meet)
-          if (moved < 6) {
+          const moved = distM(pk.center, st.trip.meet)
+          if (moved < 8) {
             set({ pick: null })
             return
           }
-          if (moved > 45) {
+          if (moved > 150) {
             set({ pick: null })
             openSheet('pickupPrice', { place: { ...place, sub: 'مكان ركوب جديد' }, delta: 2 })
           } else a.applyTripPickup({ ...place, sub: 'مكان ركوب جديد' }, 0)
@@ -227,14 +269,16 @@ export default function App() {
         const st = sRef.current
         const tr = st.trip
         const t = Math.min(1, (st.tripT - tr.start) / tr.dur)
-        const pos = bez(tr.curve, t)
-        const remaining = Math.max(60, tr.dur - (st.tripT - tr.start) + Math.round(dist(place.pos, tr.meet) * 1.2))
+        const pos = along(tr.coords, t).pos
+        const remaining = Math.max(60, tr.dur - (st.tripT - tr.start) + Math.round(distM(place.pos, tr.meet) / 6))
+        const tripId = tr.id
+        route([pos, place.pos]).then((r) => set((p) => (p.trip && p.trip.id === tripId && p.trip.meet === place.pos ? { trip: { ...p.trip, coords: [along(p.trip.coords, Math.min(1, (p.tripT - p.trip.start) / p.trip.dur)).pos, ...r.coords] } } : {})))
         set({
           pick: null,
           sheet: null,
           pickup: place,
           pickupDelta: st.pickupDelta + delta,
-          trip: { ...tr, curve: captainCurve(pos, place.pos), start: st.tripT, dur: remaining, total: tr.total + Math.max(0, remaining - (tr.dur - (st.tripT - tr.start))), meet: place.pos, meetName: place.name },
+          trip: { ...tr, coords: curve(pos, place.pos), start: st.tripT, dur: remaining, total: tr.total + Math.max(0, remaining - (tr.dur - (st.tripT - tr.start))), meet: place.pos, meetName: place.name },
         })
         fx.confirm()
         toast('أرسلنا للكابتن مكان الركوب الجديد')
@@ -261,6 +305,11 @@ export default function App() {
       choosePlace(place) {
         const st = sRef.current
         fx.select()
+        if (!place.base) {
+          const km = (distM(st.pickup?.pos ?? CURRENT.pos, place.pos) * 1.3) / 1000
+          place = { ...place, base: Math.max(12, Math.round(8 + km * 1.25)), km: Math.round(km * 10) / 10, min: Math.max(4, Math.round(km * 2)) }
+        }
+        if (st.searchFor !== 'stop' || st.homeMode !== 'search') set({ homeTarget: 'dest' })
         if (st.searchFor === 'stop' && st.homeMode === 'search') {
           set({ stops: [...st.stops, place], homeMode: 'default', query: '' })
           toast(`انضافت وقفة: ${place.short ?? place.name}`)
@@ -319,6 +368,7 @@ export default function App() {
             return
           }
           fx.confirm()
+          route([CAPTAIN_START, cur.pickup.pos]).then((r) => set({ capRoute: r }))
           set({ requesting: false, phase: 'searching', lastType: cur.rideType, searchStart: Date.now(), searchNotified: false, waitForNotify: false, sheet: null })
         }, card ? 1400 : 700)
       },
@@ -344,11 +394,13 @@ export default function App() {
       found() {
         const st = sRef.current
         const meet = st.pickup.pos
+        const coords = st.capRoute?.coords ?? curve(CAPTAIN_START, meet)
+        if (!st.capRoute) route([CAPTAIN_START, meet]).then((r) => set((p) => (p.trip && p.trip.start === 0 && p.tripT < 5 ? { trip: { ...p.trip, coords: r.coords } } : {})))
         set({
           phase: 'found',
           sheet: null,
           tripT: 0,
-          trip: { curve: captainCurve(CAPTAIN_START, meet), start: 0, dur: TRIP_ETA, total: TRIP_ETA, acceptedAt: 0, late: false, arrivedAt: null, meet, meetName: st.pickup.name },
+          trip: { id: Date.now(), coords, start: 0, dur: TRIP_ETA, total: TRIP_ETA, acceptedAt: 0, late: false, arrivedAt: null, meet, meetName: st.pickup.name },
         })
         if (st.waitForNotify) push('أبشر، لقينا لك كابتن', `${CAPTAIN.name} قبل طلبك وبيوصلك خلال ${minutesAr(4)}`)
         fx.success()
@@ -424,7 +476,8 @@ export default function App() {
         const withDest = { ...base, dest: airport }
         if (phase === 'confirm') return set({ ...withDest, phase: 'confirm', lockEnd: Date.now() + PRICE_LOCK_SEC * 1000 })
         if (phase === 'searching') return set({ ...withDest, phase: 'searching', searchStart: Date.now() })
-        const trip = { curve: captainCurve(CAPTAIN_START, CURRENT.pos), start: 0, dur: TRIP_ETA, total: TRIP_ETA, acceptedAt: 0, late: false, arrivedAt: null, meet: CURRENT.pos, meetName: CURRENT.name }
+        const trip = { id: Date.now(), coords: curve(CAPTAIN_START, CURRENT.pos), start: 0, dur: TRIP_ETA, total: TRIP_ETA, acceptedAt: 0, late: false, arrivedAt: null, meet: CURRENT.pos, meetName: CURRENT.name }
+        route([CAPTAIN_START, CURRENT.pos]).then((r) => set((p) => (p.trip && p.trip.id === trip.id ? { trip: { ...p.trip, coords: r.coords } } : {})))
         if (phase === 'tracking') return set({ ...withDest, phase: 'tracking', trip, tripT: 8 })
         if (phase === 'arrived') return set({ ...withDest, phase: 'tracking', trip, tripT: TRIP_ETA })
         if (phase === 'onTrip') return set({ ...withDest, phase: 'onTrip', trip, tripT: TRIP_ETA, onTripStart: Date.now() })
@@ -487,9 +540,8 @@ export default function App() {
         // the captain gets late once, if that case is on
         if (st.scen.late && !trip.late && !trip.arrivedAt && elapsed > trip.dur * 0.45) {
           const t = elapsed / trip.dur
-          const pos = bez(trip.curve, t)
           const remaining = trip.dur - elapsed + 180
-          trip = { ...trip, late: true, curve: captainCurve(pos, trip.meet), start: tripT, dur: remaining, total: trip.total + 180 }
+          trip = { ...trip, late: true, coords: rest(trip.coords, t), start: tripT, dur: remaining, total: trip.total + 180 }
           fx.notify()
           setTimeout(() => toast('الكابتن تأخر، والإلغاء صار مجاني', 'info'), 0)
         }
@@ -513,9 +565,26 @@ export default function App() {
     return () => clearInterval(id)
   }, [set, act, toast, push])
 
+  // ---------- route between pickup, stops and destination (OSRM) ----------
+  const routePts = s.pickup && s.dest && !s.dest.resolving ? [s.pickup.pos, ...s.stops.map((x) => x.pos), s.dest.pos] : null
+  const routeKeyNow = routePts ? routePts.map((p) => `${p.lng.toFixed(5)},${p.lat.toFixed(5)}`).join(';') : ''
+  useEffect(() => {
+    if (!routePts) return
+    let live = true
+    const t = setTimeout(() => {
+      route(routePts).then((r) => live && set((p) => ({ routeInfo: { key: routeKeyNow, ...r } })))
+    }, 350)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [routeKeyNow])
+
   // ---------- derived map state ----------
   const visibleH = Math.max(180, phoneH - sheetH)
-  const mapState = useMemo(() => deriveMap(s, visibleH), [s, visibleH])
+  const padding = useMemo(() => ({ top: MAP_TOP, bottom: Math.min(phoneH - MAP_TOP - 120, sheetH), left: 0, right: 0 }), [phoneH, sheetH])
+  const pinTop = MAP_TOP + (phoneH - MAP_TOP - padding.bottom) / 2
+  const geo = useMemo(() => deriveGeo(s, routeKeyNow), [s, routeKeyNow])
   const showBack = !['splash', 'permission', 'onTrip'].includes(s.phase)
 
   function onBack() {
@@ -546,23 +615,25 @@ export default function App() {
         <div className="phone-wrap" style={{ left: 12 * scale, top: 12 * scale, transform: `scale(${scale})` }}>
           <div className="phone" ref={phoneRef}>
             <MapView
-              focus={mapState.focus}
-              zoom={mapState.zoom}
-              visibleH={visibleH}
-              pannable={!!s.pick}
-              onPanStart={act.pickMoveStart}
-              onPanEnd={act.pickMoveEnd}
-              paths={mapState.paths}
+              camera={geo.camera}
+              padding={padding}
+              markers={geo.markers}
+              route={geo.route}
+              routeKey={geo.routeKey}
+              preview={geo.preview}
+              car={geo.car}
+              rings={geo.rings}
+              searchCars={geo.searchCars}
+              onMoveStart={act.mapMoveStart}
+              onMoveEnd={act.mapMoveEnd}
               dim={s.sheet === 'cancelReason'}
-            >
-              {(at) => <MapOverlay s={s} at={at} m={mapState} />}
-            </MapView>
+            />
 
-            {s.pick && (
-              <div className={`center-pin ${s.pick.for === 'pickup' || s.pick.for === 'tripPickup' ? '' : 'dest'} ${s.pick.moving ? 'lifted' : ''}`} style={{ top: (MAP_TOP + visibleH) / 2 + 4 }}>
-                <div className="head" />
-                <div className="stem" />
-                <div className="shadow" />
+            {geo.pin && (
+              <div className={`center-pin ${geo.pin} ${(s.pick ? s.pick.moving : s.pinMoving) ? 'lifted' : ''}`} style={{ top: pinTop }}>
+                <span className="halo" />
+                <span className="head" dangerouslySetInnerHTML={{ __html: PIN_SVG[geo.pin] }} />
+                <span className="shadow" />
               </div>
             )}
 
@@ -578,8 +649,19 @@ export default function App() {
                     <span>الأمان</span>
                     <ShieldCheck size={20} />
                   </button>
-                ) : s.pick && s.loc === 'granted' && s.pick.for !== 'tripPickup' ? (
-                  <IconButton variant="white" label="موقعي" onClick={() => set((p) => ({ pick: { ...p.pick, center: CURRENT.pos, addr: addressAt(CURRENT.pos) } }))}>
+                ) : s.loc === 'granted' && ((s.pick && s.pick.for !== 'tripPickup') || (s.phase === 'home' && s.homeMode === 'default')) ? (
+                  <IconButton
+                    variant="white"
+                    label="موقعي"
+                    onClick={() => {
+                      if (s.pick) {
+                        set((p) => ({ pick: { ...p.pick, center: CURRENT.pos, resolving: true } }))
+                        act.resolvePick(CURRENT.pos)
+                      } else {
+                        set({ homeTarget: 'pickup', pickup: CURRENT, pickupKind: 'current' })
+                      }
+                    }}
+                  >
                     <LocateFixed size={20} />
                   </IconButton>
                 ) : (
@@ -714,116 +796,98 @@ function StatusBar({ s, onTime }) {
 }
 
 // ---------- map content per phase ----------
-function deriveMap(s, visibleH = 400) {
-  const zoomFor = (pts) => {
-    const b = bbox(pts)
-    const availH = Math.max(80, visibleH - MAP_TOP - 50)
-    const z = Math.min(1.15, 290 / Math.max(1, b.w), availH / Math.max(1, b.h))
-    return { focus: { x: b.cx, y: b.cy }, zoom: Math.max(0.6, z) }
-  }
+function deriveGeo(s, routeKeyNow) {
   const pickupPos = s.pickup?.pos ?? CURRENT.pos
-  let focus = pickupPos
-  let zoom = 1.15
-  const paths = []
-  let car = null
-  let markers = []
+  const ri = s.routeInfo && s.routeInfo.key === routeKeyNow ? s.routeInfo : null
+  const out = { camera: { center: pickupPos }, markers: [], route: null, routeKey: null, preview: false, car: null, rings: null, searchCars: [], pin: null }
+  const tripCar = () => {
+    const tr = s.trip
+    if (!tr) return null
+    const t = Math.min(1, Math.max(0, (s.tripT - tr.start) / tr.dur))
+    const a = along(tr.coords, t)
+    return { a, t }
+  }
+  const stopMarkers = () => s.stops.forEach((st, i) => out.markers.push({ id: 'stop-' + st.id, kind: 'stop', pos: st.pos, n: i + 1 }))
 
   if (s.pick) {
-    focus = s.pick.center
-    zoom = 1.15
-    if (s.pick.for !== 'pickup' && s.pick.for !== 'tripPickup' && s.pickup) markers.push({ kind: 'pickup', pos: pickupPos })
-    if (s.pick.for === 'tripPickup' && s.trip) {
-      const t = Math.min(1, (s.tripT - s.trip.start) / s.trip.dur)
-      car = { pos: bez(s.trip.curve, t), angle: bezAngle(s.trip.curve, t) }
-    }
-    return { focus, zoom, paths, car, markers }
+    out.pin = s.pick.for === 'pickup' || s.pick.for === 'tripPickup' ? 'pickup' : 'dest'
+    out.camera = { center: s.pick.center }
+    if (s.pick.for === 'tripPickup') {
+      const c = tripCar()
+      if (c) out.car = { pos: c.a.pos, bearing: c.a.bearing }
+    } else if (s.pick.for !== 'pickup' && s.pickup) out.markers.push({ id: 'pickup', kind: 'pickup', pos: pickupPos })
+    return out
   }
 
-  if (s.phase === 'home') {
-    if (s.pickup) markers.push({ kind: 'pickup', pos: pickupPos, label: s.pickupKind === 'meeting' ? MEETING.name : 'مكان الركوب', pulse: s.pickupKind === 'current' })
-    if (s.pickupKind === 'current' && s.loc === 'granted') markers.push({ kind: 'meeting', pos: MEETING.pos })
+  if (s.phase === 'home' || s.phase === 'splash' || s.phase === 'permission') {
+    if (s.phase !== 'home') return { ...out, camera: { center: CURRENT.pos, zoom: 15.5 } }
+    const target = s.homeMode === 'default' ? s.homeTarget : null
+    if (target) out.pin = target
+    if (s.pickup && target !== 'pickup') out.markers.push({ id: 'pickup', kind: 'pickup', pos: pickupPos, label: s.pickupKind === 'meeting' ? MEETING.name : 'مكان الركوب' })
+    if (s.pickupKind === 'current' && s.loc === 'granted') out.markers.push({ id: 'meeting', kind: 'meeting', pos: MEETING.pos })
     if (s.dest) {
-      const pts = [pickupPos, ...s.stops.map((x) => x.pos), s.dest.pos]
-      paths.push({ d: chainD(pts), opacity: 0.35, key: 'preview' })
-      s.stops.forEach((st) => markers.push({ kind: 'stop', pos: st.pos }))
-      markers.push({ kind: 'dest', pos: s.dest.pos, label: s.dest.short ?? s.dest.name })
-      ;({ focus, zoom } = zoomFor(pts))
+      stopMarkers()
+      if (target !== 'dest') out.markers.push({ id: 'dest', kind: 'dest', pos: s.dest.pos, label: s.dest.short ?? s.dest.name })
+      if (ri) {
+        out.route = ri.coords
+        out.preview = true
+      }
     }
-    if (!s.pickup) focus = CURRENT.pos
-  } else if (s.phase === 'confirm' || s.phase === 'cancelled') {
+    const focus = target === 'dest' && s.dest ? s.dest.pos : s.pickup ? pickupPos : CURRENT.pos
+    out.camera = { center: focus, mode: target }
+    return out
+  }
+
+  if (s.phase === 'confirm' || s.phase === 'cancelled') {
     const pts = [pickupPos, ...s.stops.map((x) => x.pos), s.dest?.pos ?? PLACES[0].pos]
-    paths.push({ d: chainD(pts), key: 'route-' + (s.dest?.id ?? '') + s.stops.length, draw: true })
-    markers.push({ kind: 'pickup', pos: pickupPos })
-    s.stops.forEach((st) => markers.push({ kind: 'stop', pos: st.pos }))
-    markers.push({ kind: 'dest', pos: pts[pts.length - 1], label: `${s.dest?.short ?? 'الوجهة'} · ${tripMinutes(s)} د` })
-    ;({ focus, zoom } = zoomFor(pts))
-  } else if (s.phase === 'searching') {
-    markers.push({ kind: 'pickup', pos: pickupPos })
-    focus = pickupPos
-    zoom = 1.15
-  } else if ((s.phase === 'found' || s.phase === 'tracking') && s.trip) {
+    out.markers.push({ id: 'pickup', kind: 'pickup', pos: pickupPos })
+    stopMarkers()
+    out.markers.push({ id: 'dest', kind: 'dest', pos: pts[pts.length - 1], label: `${s.dest?.short ?? 'الوجهة'} · ${tripMinutes(s)} د` })
+    if (ri) {
+      out.route = ri.coords
+      out.routeKey = 'confirm-' + ri.key
+    }
+    out.camera = { fit: ri ? ri.coords : pts, maxZoom: 15.5 }
+    return out
+  }
+
+  if (s.phase === 'searching') {
+    out.markers.push({ id: 'pickup', kind: 'pickup', pos: pickupPos })
+    out.rings = pickupPos
+    out.searchCars = SEARCH_CARS.map((c) => ({ pos: offsetM(pickupPos, c.dx, c.dy), r: c.r }))
+    out.camera = { center: pickupPos, zoom: 15.4 }
+    return out
+  }
+
+  if ((s.phase === 'found' || s.phase === 'tracking') && s.trip) {
     const tr = s.trip
-    const t = Math.min(1, Math.max(0, (s.tripT - tr.start) / tr.dur))
-    const pos = bez(tr.curve, t)
-    car = { pos, angle: bezAngle(tr.curve, Math.min(0.99, t)) }
-    if (!tr.arrivedAt) paths.push({ d: toD(splitFrom(tr.curve, t)), key: 'cap' })
-    markers.push({ kind: 'pickup', pos: tr.meet, label: tr.arrivedAt ? 'الكابتن هنا' : tr.meetName, pulse: !!tr.arrivedAt })
+    const c = tripCar()
+    out.car = { pos: c.a.pos, bearing: c.a.bearing }
+    out.markers.push({ id: 'pickup', kind: 'pickup', pos: tr.meet, label: tr.arrivedAt ? 'الكابتن هنا' : tr.meetName, pulse: !!tr.arrivedAt })
     if (tr.arrivedAt) {
-      car = { pos: { x: tr.meet.x + 16, y: tr.meet.y - 14 }, angle: bezAngle(tr.curve, 0.99) }
-      focus = tr.meet
-      zoom = 1.15
-    } else ({ focus, zoom } = zoomFor([pos, tr.meet]))
-    zoom = Math.min(zoom, 1.15)
-  } else if (s.phase === 'onTrip') {
+      out.car = { pos: offsetM(tr.meet, 14, 10), bearing: c.a.bearing }
+      out.camera = { center: tr.meet, zoom: 16.6 }
+    } else {
+      out.route = rest(tr.coords, c.t)
+      // re-frame the camera a few times along the way, not on every tick
+      const step = Math.floor(c.t * 4)
+      const ref = along(tr.coords, step / 4).pos
+      out.camera = { fit: [ref, tr.meet], maxZoom: 16.2, step, id: tr.id }
+    }
+    return out
+  }
+
+  if (s.phase === 'onTrip') {
     const meet = s.trip?.meet ?? pickupPos
     const d = s.dest?.pos ?? PLACES[0].pos
-    const c = curveBetween(meet, d, 0.16)
+    const coords = ri && distM(ri.coords[0], meet) < 120 ? ri.coords : curve(meet, d)
     const t = Math.min(0.92, (Date.now() - s.onTripStart) / 1000 / 90)
-    const pos = bez(c, t)
-    car = { pos, angle: bezAngle(c, Math.max(0.01, t)) }
-    paths.push({ d: toD(splitFrom(c, t)), key: 'ontrip' })
-    markers.push({ kind: 'dest', pos: d, label: s.dest?.short ?? 'الوجهة' })
-    ;({ focus, zoom } = zoomFor([pos, d]))
+    const a = along(coords, t)
+    out.car = { pos: a.pos, bearing: a.bearing }
+    out.route = rest(coords, t)
+    out.markers.push({ id: 'dest', kind: 'dest', pos: d, label: s.dest?.short ?? 'الوجهة' })
+    out.camera = { fit: coords, maxZoom: 15.5 }
+    return out
   }
-  return { focus, zoom, paths, car, markers }
-}
-
-function MapOverlay({ s, at, m }) {
-  const searching = s.phase === 'searching'
-  return (
-    <>
-      {searching && !s.pick && (
-        <div className="rings" style={at(s.pickup?.pos ?? CURRENT.pos)}>
-          <span className="static" />
-          <span />
-          <span />
-          <span />
-        </div>
-      )}
-      {searching &&
-        SEARCH_CARS.map((c, i) => (
-          <div key={i} className="car-top search-car" style={{ ...at(c), rotate: `${c.r}deg`, animationDelay: `${-i * 1.3}s`, animationDuration: `${5 + i}s` }} />
-        ))}
-      {m.markers.map((mk, i) => (
-        <Marker key={mk.kind + i} mk={mk} style={at(mk.pos)} />
-      ))}
-      {m.car && <div className="car-top big" style={{ ...at(m.car.pos), rotate: `${m.car.angle + 90}deg`, transition: 'left 300ms linear, top 300ms linear, rotate 300ms linear' }} />}
-    </>
-  )
-}
-
-function Marker({ mk, style }) {
-  if (mk.kind === 'meeting')
-    return (
-      <div className="marker" style={style}>
-        <span style={{ position: 'absolute', left: -6, top: -6, width: 12, height: 12, borderRadius: 6, background: '#fff', border: '3px solid var(--map-pickup)' }} />
-      </div>
-    )
-  return (
-    <motion.div className={`marker ${mk.kind === 'dest' ? 'dest' : mk.kind === 'stop' ? 'stop' : ''} ${mk.pulse ? 'pulse' : ''}`} style={style} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 18 }}>
-      <span className="halo" />
-      <span className="dot" />
-      {mk.label && <span className="callout" style={{ left: 0, top: 0 }}>{mk.label}</span>}
-    </motion.div>
-  )
+  return out
 }

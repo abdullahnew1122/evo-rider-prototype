@@ -4,6 +4,7 @@ import { Phone, MessageCircle, Share2, Flag, Star, WifiOff, Clock3, CheckCircle2
 import { Sheet, Button, Chip, IconButton, useApp } from '../ui.jsx'
 import { CAPTAIN, fmtPrice, fmtTime, fmtClock, FREE_WAIT_SEC, WAIT_FEE_PER_MIN } from '../data.js'
 import { finalPrice, minutesAr, payOf, tripMinutes } from '../logic.js'
+import { lineLength } from '../geo.js'
 
 export function CaptainCard({ onCall, onChat, unread }) {
   return (
@@ -74,7 +75,7 @@ export default function TrackingSheet() {
   const arrived = !!tr.arrivedAt
   const mins = Math.max(1, Math.ceil(remaining / 60))
   const progress = Math.min(1, 1 - remaining / tr.total)
-  const km = Math.max(0.1, (1.2 * remaining) / 240).toFixed(1)
+  const km = Math.max(0.1, (lineLength(tr.coords) * (remaining / tr.dur)) / 1000).toFixed(1)
   const etaClock = fmtTime(s.clock + remaining)
   const price = finalPrice(s)
   const weakSec = s.scen.weakNet && s.weakSince ? Math.round((Date.now() - s.weakSince) / 1000) : 0

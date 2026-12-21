@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Circle, Search, Plus, Home as HomeIc, Briefcase, Clock, X, MapPin, MapPinOff, Star, SearchX } from 'lucide-react'
-import { Sheet, Button, Chip, PlaceRow, IconButton, useApp } from '../ui.jsx'
+import { Sheet, Button, Chip, PlaceRow, IconButton, PinGlyph, useApp } from '../ui.jsx'
 import { MEETING, PLACES } from '../data.js'
 import { placeOf, searchPlaces } from '../logic.js'
+import { searchOnline } from '../geo.js'
 import { fx } from '../feedback.js'
 
 export default function HomeSheet() {
@@ -23,9 +24,12 @@ function DefaultSheet() {
 
         {s.pickup ? (
           <PlaceRow
-            icon={<Circle size={10} strokeWidth={3} />}
-            title={s.pickup.name}
-            sub={s.pickup.sub}
+            icon={<PinGlyph kind="pickup" />}
+            tone={`pin pickup ${s.homeTarget === 'pickup' ? 'on' : ''}`}
+            title={s.pickup.resolving ? <span className="skel" style={{ display: 'inline-block', width: 160, height: 16 }} /> : s.pickup.name}
+            sub={s.pickup.resolving ? 'نحدد العنوان...' : s.homeTarget === 'pickup' ? 'حرّك الخريطة وحدّد مكان الركوب' : s.pickup.sub}
+            onClick={() => act.setHomeTarget('pickup')}
+            sound={null}
             end={
               <Chip onClick={() => act.startPick('pickup')} sound={null}>
                 عدّل
@@ -57,7 +61,7 @@ function DefaultSheet() {
               </div>
             </motion.div>
           ) : s.pickupKind === 'current' ? (
-            <motion.button key="suggest" className="suggest-pill" onClick={act.useMeeting} whileTap={{ scale: 0.98 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.button key="suggest" className="suggest-pill meeting-pill" onClick={act.useMeeting} whileTap={{ scale: 0.98 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <span className="ellipsis">أقرب نقطة لك: {MEETING.name} · {MEETING.distance}</span>
               <b>اعتمدها</b>
             </motion.button>
@@ -75,10 +79,24 @@ function DefaultSheet() {
         </AnimatePresence>
 
         <div className="row gap-12">
-          <button className={`field ${s.dest ? 'active' : ''}`} onClick={() => act.openSearch('dest')} style={{ textAlign: 'start' }}>
-            <Search size={20} />
-            <span className="grow ellipsis" style={{ fontSize: 18, fontWeight: 700 }}>
-              {s.dest ? s.dest.name : 'وين رايح؟'}
+          <button className={`field ${s.homeTarget === 'dest' ? 'active' : ''}`} onClick={() => act.setHomeTarget('dest')} style={{ textAlign: 'start' }}>
+            <span className={`pin-dot dest ${s.homeTarget === 'dest' ? 'on' : ''}`}><PinGlyph kind="dest" /></span>
+            <span className="grow stack" style={{ minWidth: 0 }}>
+              <span className="ellipsis" style={{ fontSize: 18, fontWeight: 700, lineHeight: '26px' }}>
+                {s.dest ? (s.dest.resolving ? 'نحدد العنوان...' : s.dest.name) : 'وين رايح؟'}
+              </span>
+              {s.homeTarget === 'dest' && <span className="body-sm muted ellipsis">حرّك الخريطة أو دوّر بالاسم</span>}
+            </span>
+            <span
+              role="button"
+              aria-label="دوّر على مكان"
+              onClick={(e) => {
+                e.stopPropagation()
+                act.openSearch('dest')
+              }}
+              style={{ display: 'grid', placeItems: 'center', width: 32, height: 32, borderRadius: 16, background: s.homeTarget === 'dest' ? 'var(--bg-surface-warm)' : 'transparent' }}
+            >
+              <Search size={18} />
             </span>
             {s.dest && (
               <span
@@ -160,7 +178,24 @@ function SearchSheet() {
     return () => clearTimeout(t)
   }, [s.query])
 
-  const results = useMemo(() => searchPlaces(s.query), [s.query])
+  const local = useMemo(() => searchPlaces(s.query), [s.query])
+  const [online, setOnline] = useState([])
+  useEffect(() => {
+    setOnline([])
+    if (s.query.trim().length < 2) return
+    let live = true
+    const t = setTimeout(() => {
+      searchOnline(s.query.trim()).then((r) => live && r && setOnline(r))
+    }, 700)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [s.query])
+  const results = useMemo(() => {
+    const names = new Set(local.map((p) => p.name))
+    return [...local, ...online.filter((p) => !names.has(p.name))].slice(0, 8)
+  }, [local, online])
   const saved = PLACES.filter((p) => p.saved)
   const recents = PLACES.filter((p) => p.recent)
 
@@ -214,7 +249,7 @@ function SearchSheet() {
               <motion.div key="results" className="stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                 {results.map((p, i) => (
                   <motion.div key={p.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                    <PlaceRow icon={<MapPin size={20} />} title={p.name} sub={`${p.sub} · ${p.km} كم`} onClick={() => act.choosePlace(p)} sound={null} />
+                    <PlaceRow icon={<MapPin size={20} />} title={p.name} sub={p.km ? `${p.sub} · ${p.km} كم` : p.sub} onClick={() => act.choosePlace(p)} sound={null} />
                   </motion.div>
                 ))}
               </motion.div>

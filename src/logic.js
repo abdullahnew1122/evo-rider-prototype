@@ -1,5 +1,4 @@
-import { RIDE_TYPES, PROMOS, PAYMENTS, CAPTAIN_PREFS, PLACES, CAPTAIN_START } from './data.js'
-import { curveBetween } from './geo.js'
+import { RIDE_TYPES, PROMOS, PAYMENTS, CAPTAIN_PREFS, PLACES } from './data.js'
 
 export const typeOf = (id) => RIDE_TYPES.find((t) => t.id === id)
 export const payOf = (id) => PAYMENTS.find((p) => p.id === id)
@@ -27,7 +26,13 @@ export function finalPrice(s, typeId = s.rideType) {
 }
 
 export function tripMinutes(s) {
+  if (s.routeInfo?.real && s.dest && !s.dest.resolving) return s.routeInfo.min
   return (s.dest?.min ?? 28) + s.stops.length * 5
+}
+
+export function tripKm(s) {
+  if (s.routeInfo?.real) return Math.round(s.routeInfo.km * 10) / 10
+  return s.dest?.km ?? 14.2
 }
 
 export function minutesAr(n) {
@@ -51,8 +56,4 @@ export function searchPlaces(q) {
   const n = normalize(q)
   if (!n) return []
   return PLACES.filter((p) => !p.saved).filter((p) => normalize(p.name + ' ' + p.sub).includes(n))
-}
-
-export function captainCurve(from, to) {
-  return curveBetween(from ?? CAPTAIN_START, to, -0.22)
 }

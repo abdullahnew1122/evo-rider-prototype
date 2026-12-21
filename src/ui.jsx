@@ -1,3 +1,4 @@
+import { PIN_SVG } from './Map.jsx'
 import React, { createContext, useContext, useLayoutEffect, useRef } from 'react'
 import { motion } from 'motion/react'
 import { fx } from './feedback.js'
@@ -112,7 +113,7 @@ export function Chip({ children, onClick, variant = '', sound = 'tap', className
   )
 }
 
-export function PlaceRow({ icon, title, sub, onClick, end, sound = 'tap' }) {
+export function PlaceRow({ icon, title, sub, onClick, end, sound = 'tap', tone }) {
   const Tag = onClick ? 'button' : 'div'
   return (
     <Tag
@@ -126,7 +127,7 @@ export function PlaceRow({ icon, title, sub, onClick, end, sound = 'tap' }) {
           : undefined
       }
     >
-      <span className="ic">{icon}</span>
+      <span className={`ic ${tone ?? ''}`}>{icon}</span>
       <span className="txt stack">
         <span className="body-lg">{title}</span>
         {sub && <span className="body-md muted">{sub}</span>}
@@ -158,4 +159,9 @@ export function Pressable({ className = '', onClick, children, sound = 'tap', ..
       {children}
     </motion.button>
   )
+}
+
+// Pickup (person raising a hand) and destination (flag) glyphs, same as the map pins.
+export function PinGlyph({ kind }) {
+  return <span className="pin-glyph" dangerouslySetInnerHTML={{ __html: PIN_SVG[kind === 'pickup' ? 'pickup' : 'dest'] }} />
 }

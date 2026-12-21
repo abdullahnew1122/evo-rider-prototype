@@ -9,7 +9,7 @@ import {
   PAYMENTS, PROMOS, CAPTAIN_PREFS, CAPTAIN, CANCEL_REASONS_SEARCH, CANCEL_REASONS_TRIP, REPORT_REASONS, CONTACTS,
   QUICK_REPLIES, CANCEL_FEE, FREE_CANCEL_SEC, DEBT, fmtPrice, fmtClock, fmtTime, RIDE_TYPES,
 } from '../data.js'
-import { basePrice, discount, finalPrice, rawPrice, typeOf, payOf, tripMinutes } from '../logic.js'
+import { basePrice, discount, finalPrice, rawPrice, typeOf, payOf, tripMinutes, tripKm } from '../logic.js'
 import { fx } from '../feedback.js'
 import { RouteSummary } from './Searching.jsx'
 
@@ -129,7 +129,7 @@ function Fare() {
   const t = typeOf(s.rideType)
   const rows = [
     ['فتح العداد', baseFee],
-    [`المسافة · ${s.dest?.km ?? 14.2} كم`, dist],
+    [`المسافة · ${tripKm(s)} كم`, dist],
     [`الوقت · ${tripMinutes(s)} د`, time],
     ['زيادة الطلب العالي (10%)', demand],
     ['ضريبة القيمة المضافة 15%', vat],

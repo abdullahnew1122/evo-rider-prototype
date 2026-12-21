@@ -1,6 +1,6 @@
 import React from 'react'
 import { MapPin, Hand } from 'lucide-react'
-import { Sheet, Button, PlaceRow, useApp } from '../ui.jsx'
+import { Sheet, Button, PlaceRow, PinGlyph, useApp } from '../ui.jsx'
 
 const TITLES = {
   pickup: ['حرّك الخريطة وحدّد مكان الركوب', 'أكّد مكان الركوب'],
@@ -25,7 +25,8 @@ export default function PickSheet() {
           </span>
         </div>
         <PlaceRow
-          icon={<MapPin size={20} color={pk.for === 'pickup' || pk.for === 'tripPickup' ? 'var(--map-pickup)' : 'var(--map-destination)'} />}
+          icon={pk.for === 'stop' ? <MapPin size={20} color="var(--map-destination)" /> : <PinGlyph kind={pk.for === 'dest' ? 'dest' : 'pickup'} />}
+          tone={pk.for === 'stop' ? undefined : `pin ${pk.for === 'dest' ? 'dest' : 'pickup'}`}
           title={busy ? <span className="skel" style={{ display: 'inline-block', width: 170, height: 16 }} /> : pk.addr.name}
           sub={busy ? 'نحدد العنوان...' : pk.addr.sub}
         />

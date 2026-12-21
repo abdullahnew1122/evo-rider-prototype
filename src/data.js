@@ -1,37 +1,40 @@
 // Prototype data. Every number here is demo data, not a real fare or place lookup.
 
-export const MAP = { w: 672, h: 1456, zoom: 1.15, src: '/img/map.jpg' }
+// Free map services (no API key). Used only for this prototype.
+export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
+export const OSRM = 'https://router.project-osrm.org/route/v1/driving/'
+export const NOMINATIM = 'https://nominatim.openstreetmap.org/'
 
 // World positions are pixels on the map image.
 export const CURRENT = {
   id: 'current',
   name: 'شارع العليا العام',
   sub: 'بنمرّك من مكانك الحالي',
-  pos: { x: 330, y: 440 },
+  pos: { lng: 46.6846, lat: 24.6981 },
 }
 
 export const MEETING = {
   id: 'gate',
   name: 'البوابة الرئيسية',
   sub: 'أقرب نقطة التقاء · 40 م',
-  pos: { x: 306, y: 462 },
+  pos: { lng: 46.6839, lat: 24.6978 },
   distance: '40 م',
 }
 
 export const PLACES = [
-  { id: 'airport', name: 'مطار الملك خالد الدولي', short: 'مطار الملك خالد', sub: 'صالة 5', pos: { x: 110, y: 360 }, km: 14.2, min: 28, base: 29, recent: true },
-  { id: 'riyadhpark', name: 'رياض بارك', short: 'رياض بارك', sub: 'طريق الملك فهد', pos: { x: 560, y: 520 }, km: 6.4, min: 14, base: 19, recent: true },
-  { id: 'home', name: 'البيت', short: 'البيت', sub: 'حي الورود، شارع الضباب', pos: { x: 520, y: 372 }, km: 4.1, min: 11, base: 16, saved: 'home' },
-  { id: 'work', name: 'الدوام', short: 'الدوام', sub: 'برج المملكة، العليا', pos: { x: 160, y: 520 }, km: 5.3, min: 13, base: 18, saved: 'work' },
-  { id: 'boulevard', name: 'بوليفارد رياض سيتي', short: 'البوليفارد', sub: 'حي حطين', pos: { x: 30, y: 470 }, km: 17.8, min: 31, base: 34 },
-  { id: 'kingdom', name: 'برج المملكة', short: 'برج المملكة', sub: 'طريق الملك فهد، العليا', pos: { x: 160, y: 520 }, km: 5.3, min: 13, base: 18 },
-  { id: 'ksu', name: 'جامعة الملك سعود', short: 'جامعة الملك سعود', sub: 'الدرعية', pos: { x: 40, y: 400 }, km: 12.5, min: 22, base: 26 },
-  { id: 'nakheel', name: 'النخيل مول', short: 'النخيل مول', sub: 'طريق عثمان بن عفان', pos: { x: 600, y: 410 }, km: 9.6, min: 18, base: 22 },
-  { id: 'granada', name: 'غرناطة مول', short: 'غرناطة مول', sub: 'طريق الدمام', pos: { x: 640, y: 500 }, km: 15.1, min: 25, base: 30 },
-  { id: 'kapark', name: 'حديقة الملك عبدالله', short: 'حديقة الملك عبدالله', sub: 'حي الملز', pos: { x: 470, y: 540 }, km: 8.2, min: 17, base: 21 },
-  { id: 'albujairi', name: 'حي البجيري', short: 'البجيري', sub: 'الدرعية التاريخية', pos: { x: 20, y: 380 }, km: 19.4, min: 33, base: 36 },
-  { id: 'front', name: 'واجهة الرياض', short: 'واجهة الرياض', sub: 'طريق المطار', pos: { x: 230, y: 360 }, km: 11.0, min: 20, base: 24 },
-  { id: 'hospital', name: 'مستشفى الملك فيصل التخصصي', short: 'مستشفى الملك فيصل', sub: 'طريق الملك فهد', pos: { x: 420, y: 530 }, km: 7.7, min: 16, base: 20 },
+  { id: 'airport', name: 'مطار الملك خالد الدولي', short: 'مطار الملك خالد', sub: 'صالة 5', pos: { lng: 46.6988, lat: 24.9576 }, km: 14.2, min: 28, base: 29, recent: true },
+  { id: 'riyadhpark', name: 'رياض بارك', short: 'رياض بارك', sub: 'طريق الملك فهد', pos: { lng: 46.6288, lat: 24.756 }, km: 6.4, min: 14, base: 19, recent: true },
+  { id: 'home', name: 'البيت', short: 'البيت', sub: 'حي الورود، شارع الضباب', pos: { lng: 46.69, lat: 24.7244 }, km: 4.1, min: 11, base: 16, saved: 'home' },
+  { id: 'work', name: 'الدوام', short: 'الدوام', sub: 'برج المملكة، العليا', pos: { lng: 46.6743, lat: 24.7114 }, km: 5.3, min: 13, base: 18, saved: 'work' },
+  { id: 'boulevard', name: 'بوليفارد رياض سيتي', short: 'البوليفارد', sub: 'حي حطين', pos: { lng: 46.603, lat: 24.769 }, km: 17.8, min: 31, base: 34 },
+  { id: 'kingdom', name: 'برج المملكة', short: 'برج المملكة', sub: 'طريق الملك فهد، العليا', pos: { lng: 46.6743, lat: 24.7114 }, km: 5.3, min: 13, base: 18 },
+  { id: 'ksu', name: 'جامعة الملك سعود', short: 'جامعة الملك سعود', sub: 'الدرعية', pos: { lng: 46.6271, lat: 24.7225 }, km: 12.5, min: 22, base: 26 },
+  { id: 'nakheel', name: 'النخيل مول', short: 'النخيل مول', sub: 'طريق عثمان بن عفان', pos: { lng: 46.713, lat: 24.769 }, km: 9.6, min: 18, base: 22 },
+  { id: 'granada', name: 'غرناطة مول', short: 'غرناطة مول', sub: 'طريق الدمام', pos: { lng: 46.727, lat: 24.7835 }, km: 15.1, min: 25, base: 30 },
+  { id: 'kapark', name: 'حديقة الملك عبدالله', short: 'حديقة الملك عبدالله', sub: 'حي الملز', pos: { lng: 46.7378, lat: 24.6655 }, km: 8.2, min: 17, base: 21 },
+  { id: 'albujairi', name: 'حي البجيري', short: 'البجيري', sub: 'الدرعية التاريخية', pos: { lng: 46.5745, lat: 24.733 }, km: 19.4, min: 33, base: 36 },
+  { id: 'front', name: 'واجهة الرياض', short: 'واجهة الرياض', sub: 'طريق المطار', pos: { lng: 46.744, lat: 24.828 }, km: 11.0, min: 20, base: 24 },
+  { id: 'hospital', name: 'مستشفى الملك فيصل التخصصي', short: 'مستشفى الملك فيصل', sub: 'طريق الملك فهد', pos: { lng: 46.6758, lat: 24.6713 }, km: 7.7, min: 16, base: 20 },
 ]
 
 export const STREETS = [
@@ -41,9 +44,10 @@ export const STREETS = [
 ]
 export const DISTRICTS = ['حي العليا', 'حي السليمانية', 'حي الورود', 'حي الملز', 'حي المروج', 'حي الصحافة', 'حي الرحمانية', 'حي المعذر']
 
+// Offline fallback when the address service can't be reached.
 export function addressAt(p) {
-  const gx = Math.floor(p.x / 70)
-  const gy = Math.floor(p.y / 60)
+  const gx = Math.floor(p.lng * 400)
+  const gy = Math.floor(p.lat * 400)
   const street = STREETS[Math.abs(gx * 7 + gy * 3) % STREETS.length]
   const district = DISTRICTS[Math.abs(gx * 2 + gy * 5) % DISTRICTS.length]
   return { name: street, sub: district }
@@ -86,12 +90,13 @@ export const CAPTAIN = {
   code: '4729',
 }
 
-// Captain route to the meeting point (world coords), cubic bezier.
-export const CAPTAIN_START = { x: 545, y: 250 }
+// Where the captain starts when he accepts (about 1.5 km away).
+export const CAPTAIN_START = { lng: 46.6772, lat: 24.7082 }
 
+// Nearby captains shown while searching, as offsets in metres from pickup.
 export const SEARCH_CARS = [
-  { x: 250, y: 380, r: 30 }, { x: 420, y: 400, r: -60 }, { x: 380, y: 530, r: 120 },
-  { x: 230, y: 520, r: 200 }, { x: 460, y: 470, r: 80 },
+  { dx: -260, dy: 180, r: 30 }, { dx: 320, dy: 240, r: -60 }, { dx: 210, dy: -280, r: 120 },
+  { dx: -330, dy: -190, r: 200 }, { dx: 420, dy: -40, r: 80 }, { dx: -80, dy: 420, r: 160 },
 ]
 
 export const CANCEL_REASONS_SEARCH = ['تأخرتوا تلقون كابتن', 'غيّرت رأيي', 'الموقع أو الوجهة غلط', 'بطلب بخيار ثاني', 'سبب ثاني']
