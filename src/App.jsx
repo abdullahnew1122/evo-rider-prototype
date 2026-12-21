@@ -174,6 +174,15 @@ export default function App() {
         fx.select()
         set({ pickup: MEETING, pickupKind: 'meeting' })
       },
+      useNearestDest() {
+        const st = sRef.current
+        if (!st.dest) return
+        fx.select()
+        const pos = offsetM(st.dest.pos, 20, 30)
+        const km = (distM(st.pickup?.pos ?? CURRENT.pos, pos) * 1.3) / 1000
+        const near = { ...st.dest, id: 'near-' + Date.now(), name: 'المدخل الرئيسي', short: 'المدخل الرئيسي', sub: st.dest.short || st.dest.name, pos, resolving: false, nearest: true, km: Math.round(km * 10) / 10 }
+        set({ dest: near })
+      },
       undoMeeting() {
         fx.tap()
         set({ pickup: CURRENT, pickupKind: 'current' })
@@ -582,8 +591,11 @@ export default function App() {
 
   // ---------- derived map state ----------
   const visibleH = Math.max(180, phoneH - sheetH)
-  const padding = useMemo(() => ({ top: MAP_TOP, bottom: Math.min(phoneH - MAP_TOP - 120, sheetH), left: 0, right: 0 }), [phoneH, sheetH])
-  const pinTop = MAP_TOP + (phoneH - MAP_TOP - padding.bottom) / 2
+  // The "أقرب نقطة" pill sits under the top buttons, so the pin centres below it.
+  const pillOn = s.phase === 'home' && s.homeMode === 'default' && !s.pick && s.loc === 'granted' && !s.sheet && (s.homeTarget !== 'dest' || !!s.dest)
+  const mapTop = pillOn ? 186 : MAP_TOP
+  const padding = useMemo(() => ({ top: mapTop, bottom: Math.max(0, Math.min(phoneH - mapTop - 70, sheetH)), left: 0, right: 0 }), [phoneH, sheetH, mapTop])
+  const pinTop = mapTop + (phoneH - mapTop - padding.bottom) / 2
   const geo = useMemo(() => deriveGeo(s, routeKeyNow), [s, routeKeyNow])
   const showBack = !['splash', 'permission', 'onTrip'].includes(s.phase)
 
@@ -634,6 +646,7 @@ export default function App() {
 
             {geo.pin && (
               <div className={`center-pin ${geo.pin} ${(s.pick ? s.pick.moving : s.pinMoving) ? 'lifted' : ''}`} style={{ top: pinTop }}>
+                <span className="pin-tip">{geo.pin === 'pickup' ? 'مكان الركوب' : s.pick?.for === 'stop' ? 'مكان الوقفة' : 'مكان الوصول'}</span>
                 <span className="halo" />
                 <span className="head" dangerouslySetInnerHTML={{ __html: PIN_SVG[geo.pin] }} />
                 <span className="shadow" />
@@ -672,6 +685,12 @@ export default function App() {
                 )}
               </div>
             )}
+
+            <AnimatePresence>
+              {s.phase === 'home' && s.homeMode === 'default' && !s.pick && s.loc === 'granted' && !s.sheet && (
+                <NearestPill key="nearest" s={s} act={act} />
+              )}
+            </AnimatePresence>
 
             <AnimatePresence mode="wait" initial={false}>
               {s.phase !== 'splash' && s.phase !== 'permission' && <SheetFor key={sheetKey} s={s} />}
@@ -890,4 +909,40 @@ function deriveGeo(s, routeKeyNow) {
     return out
   }
   return out
+}
+
+// "أقرب نقطة" glass pill floating over the map on the first screen.
+function NearestPill({ s, act }) {
+  const forDest = s.homeTarget === 'dest'
+  if (forDest && !s.dest) return null
+  const used = forDest ? s.dest?.nearest : s.pickupKind === 'meeting'
+  const name = forDest ? 'المدخل الرئيسي' : MEETING.name
+  return (
+    <motion.div
+      className={`nearest-pill ${used ? 'used' : ''}`}
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+    >
+      {used ? (
+        <>
+          <span className="row gap-8 ellipsis">
+            <span className="dot" />
+            {forDest ? `بتنزل عند ${name}` : `الكابتن بيلقاك عند ${name}`}
+          </span>
+          {!forDest && (
+            <button className="body-md-m" style={{ textDecoration: 'underline' }} onClick={act.undoMeeting}>
+              تراجع
+            </button>
+          )}
+        </>
+      ) : (
+        <button className="row between grow" onClick={forDest ? act.useNearestDest : act.useMeeting}>
+          <span className="ellipsis">أقرب نقطة: {name} · {MEETING.distance}</span>
+          <b>اعتمدها</b>
+        </button>
+      )}
+    </motion.div>
+  )
 }

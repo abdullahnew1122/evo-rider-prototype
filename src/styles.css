@@ -544,3 +544,29 @@ textarea.textarea:focus { border-color: var(--border-selected); background: #fff
 .sheet.foldable .grabber { position: relative; cursor: grab; }
 .sheet.foldable .grabber::after { content: ''; position: absolute; inset: -14px -60px; }
 .sheet.foldable.collapsed { padding-bottom: 26px; }
+
+/* Figma screen 1: glass "أقرب نقطة" pill, field labels, pin tooltip */
+.nearest-pill {
+  position: absolute; top: 116px; left: 16px; right: 16px; z-index: 19;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 48px; padding: 0 16px; border-radius: 999px;
+  background: rgb(255 255 255 / 0.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border: 1px solid var(--border-brand-subtle); box-shadow: var(--shadow-low);
+  font-size: 14px; line-height: 22px; color: var(--text-primary);
+}
+.nearest-pill > button { min-height: 48px; gap: 12px; text-align: start; }
+.nearest-pill b { font-weight: 700; color: var(--text-brand, #2b54e6); flex: none; }
+.nearest-pill .dot { width: 8px; height: 8px; border-radius: 4px; background: var(--icon-success); flex: none; }
+.field-label { font-size: 14px; line-height: 22px; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; }
+.field .placeholder { color: var(--text-secondary); font-weight: 500; }
+.center-pin .pin-tip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; padding: 4px 10px; border-radius: 8px;
+  background: var(--text-primary); color: #fff; font-size: 12px; line-height: 18px; font-weight: 600;
+  box-shadow: var(--shadow-low); transition: transform 200ms var(--ease);
+}
+.center-pin .pin-tip::after {
+  content: ''; position: absolute; top: 100%; left: 50%; margin-left: -5px;
+  border: 5px solid transparent; border-top-color: var(--text-primary);
+}
+.center-pin.lifted .pin-tip { transform: translateX(-50%) translateY(-14px); }

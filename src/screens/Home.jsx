@@ -14,7 +14,7 @@ export default function HomeSheet() {
 
 function DefaultSheet() {
   const { s, set, act } = useApp()
-  const recents = PLACES.filter((p) => p.recent)
+  const recents = PLACES.filter((p) => p.recent).slice(0, 1)
   const denied = s.loc === 'denied'
   const folded = !!s.homeCollapsed
   const full = !folded
@@ -35,6 +35,7 @@ function DefaultSheet() {
         </Fold>
 
         <Fold show={showPickup}>
+        <div className="field-label">من وين بتركب؟</div>
         {s.pickup ? (
           <PlaceRow
             icon={<PinGlyph kind="pickup" />}
@@ -63,7 +64,7 @@ function DefaultSheet() {
         )}
         </Fold>
 
-        <Fold show={full}>
+        <Fold show={full && denied && !s.pickup}>
         <AnimatePresence mode="wait" initial={false}>
           {denied && !s.pickup ? (
             <motion.div key="denied" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
@@ -75,32 +76,18 @@ function DefaultSheet() {
                 </Chip>
               </div>
             </motion.div>
-          ) : s.pickupKind === 'current' ? (
-            <motion.button key="suggest" className="suggest-pill meeting-pill" onClick={act.useMeeting} whileTap={{ scale: 0.98 }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <span className="ellipsis">أقرب نقطة لك: {MEETING.name} · {MEETING.distance}</span>
-              <b>اعتمدها</b>
-            </motion.button>
-          ) : s.pickupKind === 'meeting' ? (
-            <motion.div key="used" className="suggest-pill" style={{ background: 'var(--bg-success-subtle)' }} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-              <span className="row gap-8">
-                <span style={{ width: 8, height: 8, borderRadius: 4, background: 'var(--icon-success)' }} />
-                الكابتن بيلقاك عند {MEETING.name}
-              </span>
-              <button className="body-md-m" style={{ textDecoration: 'underline' }} onClick={act.undoMeeting}>
-                تراجع
-              </button>
-            </motion.div>
           ) : null}
         </AnimatePresence>
         </Fold>
 
         <Fold show={showDest}>
+        <div className="field-label">وين رايح؟</div>
         <div className="row gap-12">
           <button className={`field ${s.homeTarget === 'dest' ? 'active' : ''}`} onClick={() => act.setHomeTarget('dest')} style={{ textAlign: 'start' }}>
             <span className={`pin-dot dest ${s.homeTarget === 'dest' ? 'on' : ''}`}><PinGlyph kind="dest" /></span>
             <span className="grow stack" style={{ minWidth: 0 }}>
               <span className="ellipsis" style={{ fontSize: 18, fontWeight: 700, lineHeight: '26px' }}>
-                {s.dest ? (s.dest.resolving ? 'نحدد العنوان...' : s.dest.name) : 'وين رايح؟'}
+                {s.dest ? (s.dest.resolving ? 'نحدد العنوان...' : s.dest.name) : <span className="placeholder">اكتب وجهتك</span>}
               </span>
               {s.homeTarget === 'dest' && <span className="body-sm muted ellipsis">حرّك الخريطة أو دوّر بالاسم</span>}
             </span>
