@@ -52,8 +52,11 @@ export default function MapView({ camera, padding, markers = [], route, routeKey
   const drawn = useRef({ key: null })
 
   // create the map once
+  const [noMap, setNoMap] = useState(false)
   useEffect(() => {
-    const map = new maplibregl.Map({
+    let map
+    try {
+      map = new maplibregl.Map({
       container: box.current,
       style: MAP_STYLE,
       center: [camera.center?.lng ?? 46.6846, camera.center?.lat ?? 24.6981],
@@ -63,7 +66,14 @@ export default function MapView({ camera, padding, markers = [], route, routeKey
       dragRotate: false,
       maxZoom: 18.5,
       minZoom: 9,
-    })
+      })
+    } catch (e) {
+      // No WebGL (some in-app browsers, old phones, or WebGL turned off):
+      // keep the prototype working on a plain map background.
+      console.warn('Map unavailable:', e?.message)
+      setNoMap(true)
+      return
+    }
     map.touchZoomRotate.disableRotation()
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left')
     mapRef.current = map
@@ -213,7 +223,7 @@ export default function MapView({ camera, padding, markers = [], route, routeKey
 
   return (
     <div className="map-viewport">
-      <div ref={box} className="map-box" />
+      <div ref={box} className={`map-box ${noMap ? 'no-map' : ''}`} />
       <div className={`map-scrim ${dim ? 'on' : ''}`} />
     </div>
   )

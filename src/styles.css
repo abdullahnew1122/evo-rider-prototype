@@ -580,3 +580,14 @@ textarea.textarea:focus { border-color: var(--border-selected); background: #fff
   border: 5px solid transparent; border-top-color: var(--text-primary);
 }
 .center-pin.lifted .pin-tip { transform: translateX(-50%) translateY(-14px); }
+
+/* Plain map look when the browser has no WebGL */
+.map-box.no-map {
+  background-color: #efece6;
+  background-image:
+    linear-gradient(28deg, transparent 47%, #fff 47%, #fff 53%, transparent 53%),
+    linear-gradient(118deg, transparent 48.5%, #fff 48.5%, #fff 51.5%, transparent 51.5%),
+    linear-gradient(0deg, transparent 49%, #ffffffaa 49%, #ffffffaa 51%, transparent 51%),
+    linear-gradient(90deg, transparent 49%, #ffffffaa 49%, #ffffffaa 51%, transparent 51%);
+  background-size: 420px 420px, 300px 300px, 120px 120px, 140px 140px;
+}
