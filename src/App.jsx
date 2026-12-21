@@ -72,18 +72,43 @@ export default function App() {
   const [sheetH, setSheetH] = useState(360)
   const phoneRef = useRef(null)
   const [phoneH, setPhoneH] = useState(844)
-  const [scale, setScale] = useState(1)
+  const [fit, setFit] = useState({ scale: 1, panel: true })
+  const scale = fit.scale
   const [demoOpen, setDemoOpen] = useState(false)
 
-  // fit the phone frame to the window on desktop
+  // Always show the phone frame and scale it to the part of the screen that
+  // is really visible (visualViewport leaves out mobile browser bars), so the
+  // bottom actions never hide behind Chrome's address bar.
   useLayoutEffect(() => {
-    const fit = () => {
-      if (window.innerWidth <= 560) return setScale(1)
-      setScale(Math.min(1, (window.innerHeight - 48) / 868))
+    const FW = 390 + 24
+    const FH = 844 + 24
+    const PANEL = 340 + 40
+    const measure = () => {
+      const vv = window.visualViewport
+      const W = vv ? vv.width : window.innerWidth
+      const H = vv ? vv.height : window.innerHeight
+      const pad = W < 600 ? 10 : 24
+      const fitH = (H - pad * 2) / FH
+      const withPanel = Math.min(1, fitH, (W - pad * 2 - PANEL) / FW)
+      const panel = W >= 900 && withPanel >= 0.6
+      const s = panel ? withPanel : Math.min(1, fitH, (W - pad * 2) / FW)
+      setFit({ scale: Math.max(0.3, s), panel })
     }
-    fit()
-    window.addEventListener('resize', fit)
-    return () => window.removeEventListener('resize', fit)
+    measure()
+    window.addEventListener('resize', measure)
+    window.addEventListener('orientationchange', measure)
+    window.visualViewport?.addEventListener('resize', measure)
+    return () => {
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('orientationchange', measure)
+      window.visualViewport?.removeEventListener('resize', measure)
+    }
+  }, [])
+  // keep the page itself from scrolling (mobile browsers like to scroll focused inputs)
+  useEffect(() => {
+    const stop = () => window.scrollTo(0, 0)
+    window.addEventListener('scroll', stop)
+    return () => window.removeEventListener('scroll', stop)
   }, [])
   useLayoutEffect(() => {
     const el = phoneRef.current
@@ -516,8 +541,9 @@ export default function App() {
 
   return (
     <AppCtx.Provider value={ctx}>
-      <div className="stage" onPointerDown={unlockAudio}>
-        <div className="phone-wrap" style={{ transform: `scale(${scale})` }}>
+      <div className={`stage ${fit.panel ? '' : 'compact'}`} onPointerDown={unlockAudio}>
+        <div className="phone-box" style={{ width: 414 * scale, height: 868 * scale }}>
+        <div className="phone-wrap" style={{ left: 12 * scale, top: 12 * scale, transform: `scale(${scale})` }}>
           <div className="phone" ref={phoneRef}>
             <MapView
               focus={mapState.focus}
@@ -641,9 +667,12 @@ export default function App() {
             <div className="home-indicator" />
           </div>
         </div>
-        <div className="demo-panel desktop">
-          <DemoPanel />
         </div>
+        {fit.panel && (
+          <div className="demo-panel desktop" style={{ maxHeight: 868 * scale }}>
+            <DemoPanel />
+          </div>
+        )}
       </div>
     </AppCtx.Provider>
   )

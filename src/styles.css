@@ -57,7 +57,8 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body, #root { height: 100%; margin: 0; }
+html, body, #root { height: 100%; margin: 0; overflow: hidden; }
+body { position: fixed; inset: 0; }
 body {
   font-family: var(--font);
   color: var(--text-primary);
@@ -84,14 +85,16 @@ input, textarea { font-family: inherit; color: inherit; }
 
 /* ---------- Stage (desktop frame + demo panel) ---------- */
 .stage {
-  min-height: 100%;
+  position: fixed; inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 40px;
-  padding: 24px;
+  overflow: hidden;
 }
-.phone-wrap { position: relative; }
+.phone-box { position: relative; flex: none; }
+.phone-wrap { position: absolute; left: 12px; top: 12px; transform-origin: 0 0; }
+.stage.compact .demo-fab { display: grid; }
 .phone {
   position: relative;
   width: 390px;
@@ -101,18 +104,6 @@ input, textarea { font-family: inherit; color: inherit; }
   background: #f4f2ec;
   box-shadow: 0 0 0 10px #0b0b3b, 0 0 0 12px #2a2a55, 0 40px 80px #0b0b3b40;
   isolation: isolate;
-  transform-origin: center center;
-}
-@media (max-width: 560px) {
-  body { background: #f4f2ec; }
-  .stage { padding: 0; display: block; }
-  .phone {
-    width: 100vw;
-    height: 100dvh;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  .demo-panel.desktop { display: none; }
 }
 
 /* ---------- Status bar ---------- */
@@ -130,13 +121,11 @@ input, textarea { font-family: inherit; color: inherit; }
 .status-bar.on-dark { color: #fff; }
 .status-bar.on-dark .battery { border-color: #fff; }
 .status-bar.on-dark .battery i, .status-bar.on-dark .battery::after { background: #fff; }
-@media (max-width: 560px) { .status-bar { display: none; } }
 
 .home-indicator {
   position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
   width: 134px; height: 5px; border-radius: 3px; background: var(--text-primary); z-index: 60; pointer-events: none;
 }
-@media (max-width: 560px) { .home-indicator { display: none; } }
 
 /* ---------- Map ---------- */
 .map-viewport { position: absolute; inset: 0; overflow: hidden; z-index: 0; touch-action: none; }
@@ -225,7 +214,6 @@ input, textarea { font-family: inherit; color: inherit; }
   display: flex; justify-content: space-between; align-items: center; pointer-events: none;
 }
 .map-actions > * { pointer-events: auto; }
-@media (max-width: 560px) { .map-actions { top: max(16px, env(safe-area-inset-top)); } }
 
 .icon-btn {
   width: var(--control-xl); height: var(--control-xl); border-radius: 50%;
@@ -253,7 +241,6 @@ input, textarea { font-family: inherit; color: inherit; }
   max-height: calc(100% - 120px);
   display: flex; flex-direction: column;
 }
-@media (max-width: 560px) { .sheet { padding-bottom: max(20px, env(safe-area-inset-bottom)); } }
 .sheet .scroll { overflow-y: auto; overflow-x: hidden; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
 .sheet .scroll::-webkit-scrollbar { display: none; }
 .grabber { width: 36px; height: 4px; border-radius: 2px; background: var(--border-handle); margin: 0 auto 12px; flex: none; }
@@ -428,7 +415,6 @@ textarea.textarea:focus { border-color: var(--border-selected); background: #fff
   background: var(--bg-brand); color: #fff; border-radius: var(--radius-lg); padding: 12px 16px;
   display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 22px; box-shadow: 0 12px 30px #0b0b3b40;
 }
-@media (max-width: 560px) { .toast { top: max(16px, env(safe-area-inset-top)); } }
 .push {
   position: absolute; left: 10px; right: 10px; top: 10px; z-index: 80;
   background: #f7f7f9ee; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
@@ -479,7 +465,6 @@ textarea.textarea:focus { border-color: var(--border-selected); background: #fff
   position: absolute; z-index: 85; left: 16px; top: 150px; width: 36px; height: 36px; border-radius: 50%;
   background: #0b0b3b99; color: #fff; display: none; place-items: center; box-shadow: var(--shadow-low);
 }
-@media (max-width: 560px) { .demo-fab { display: grid; } }
 
 .flow-hint { font-size: 12px; color: var(--text-secondary); line-height: 20px; }
 .kbd { display: inline-block; padding: 0 6px; border-radius: 6px; background: var(--bg-surface-warm); font-size: 12px; }
