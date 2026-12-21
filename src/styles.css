@@ -537,3 +537,10 @@ textarea.textarea:focus { border-color: var(--border-selected); background: #fff
 .pin-dot { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--map-destination); transition: box-shadow 200ms; }
 .pin-dot .pin-glyph svg { width: 16px; height: 16px; }
 .pin-dot.dest.on { box-shadow: 0 0 0 4px #0b0b3b26; }
+
+/* Draggable first-screen sheet */
+.sheet.foldable { touch-action: none; }
+.sheet.foldable .scroll { touch-action: pan-y; }
+.sheet.foldable .grabber { position: relative; cursor: grab; }
+.sheet.foldable .grabber::after { content: ''; position: absolute; inset: -14px -60px; }
+.sheet.foldable.collapsed { padding-bottom: 26px; }

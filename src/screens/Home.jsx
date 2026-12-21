@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Circle, Search, Plus, Home as HomeIc, Briefcase, Clock, X, MapPin, MapPinOff, Star, SearchX } from 'lucide-react'
-import { Sheet, Button, Chip, PlaceRow, IconButton, PinGlyph, useApp } from '../ui.jsx'
+import { Sheet, Fold, Button, Chip, PlaceRow, IconButton, PinGlyph, useApp } from '../ui.jsx'
 import { MEETING, PLACES } from '../data.js'
 import { placeOf, searchPlaces } from '../logic.js'
 import { searchOnline } from '../geo.js'
@@ -13,15 +13,28 @@ export default function HomeSheet() {
 }
 
 function DefaultSheet() {
-  const { s, act } = useApp()
+  const { s, set, act } = useApp()
   const recents = PLACES.filter((p) => p.recent)
   const denied = s.loc === 'denied'
+  const folded = !!s.homeCollapsed
+  const full = !folded
+  const showPickup = full || s.homeTarget === 'pickup'
+  const showDest = full || s.homeTarget === 'dest'
+  const fold = {
+    collapsed: folded,
+    onCollapse: () => (fx.tap(), set({ homeCollapsed: true })),
+    onExpand: () => (fx.tap(), set({ homeCollapsed: false })),
+  }
+  useEffect(() => () => set({ homeCollapsed: false }), [])
 
   return (
-    <Sheet id="home">
-      <div className="scroll stack gap-12">
-        <div className="h2">مساء الخير يا عبدالله</div>
+    <Sheet id="home" fold={fold}>
+      <div className={`scroll stack ${folded ? '' : 'gap-12'}`} onClick={folded ? (e) => !e.target.closest('button, [role=button]') && fold.onExpand() : undefined}>
+        <Fold show={full}>
+          <div className="h2">مساء الخير يا عبدالله</div>
+        </Fold>
 
+        <Fold show={showPickup}>
         {s.pickup ? (
           <PlaceRow
             icon={<PinGlyph kind="pickup" />}
@@ -48,7 +61,9 @@ function DefaultSheet() {
             }
           />
         )}
+        </Fold>
 
+        <Fold show={full}>
         <AnimatePresence mode="wait" initial={false}>
           {denied && !s.pickup ? (
             <motion.div key="denied" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
@@ -77,7 +92,9 @@ function DefaultSheet() {
             </motion.div>
           ) : null}
         </AnimatePresence>
+        </Fold>
 
+        <Fold show={showDest}>
         <div className="row gap-12">
           <button className={`field ${s.homeTarget === 'dest' ? 'active' : ''}`} onClick={() => act.setHomeTarget('dest')} style={{ textAlign: 'start' }}>
             <span className={`pin-dot dest ${s.homeTarget === 'dest' ? 'on' : ''}`}><PinGlyph kind="dest" /></span>
@@ -116,7 +133,10 @@ function DefaultSheet() {
             <Plus size={22} />
           </IconButton>
         </div>
+        </Fold>
 
+        <Fold show={full}>
+          <div className="stack gap-12">
         <AnimatePresence initial={false}>
           {s.stops.map((st, i) => (
             <motion.div key={st.id} className="row gap-12" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
@@ -151,11 +171,15 @@ function DefaultSheet() {
             </React.Fragment>
           ))}
         </div>
+          </div>
+        </Fold>
       </div>
-      <div style={{ height: 12 }} />
-      <Button onClick={act.toConfirm} disabled={!s.dest || !s.pickup} sound={null}>
-        أكّد الموقع
-      </Button>
+      <Fold show={full}>
+        <div style={{ height: 12 }} />
+        <Button onClick={act.toConfirm} disabled={!s.dest || !s.pickup} sound={null}>
+          أكّد الموقع
+        </Button>
+      </Fold>
     </Sheet>
   )
 }
