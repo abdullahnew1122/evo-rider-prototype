@@ -174,12 +174,10 @@ function DefaultSheet() {
           </div>
         </Fold>
       </div>
-      <Fold show={full}>
-        <div style={{ height: 12 }} />
-        <Button onClick={act.toConfirm} disabled={!s.dest || !s.pickup} sound={null}>
-          أكّد الموقع
-        </Button>
-      </Fold>
+      <div style={{ height: 12 }} />
+      <Button onClick={act.toConfirm} disabled={!s.dest || !s.pickup} sound={null}>
+        أكّد الموقع
+      </Button>
     </Sheet>
   )
 }
