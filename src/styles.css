@@ -52,7 +52,7 @@
   --avatar-md: 48px;
   --route-width: 6px;
 
-  --font: 'Cairo', system-ui, sans-serif;
+  --font: 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
