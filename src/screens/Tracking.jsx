@@ -1,0 +1,239 @@
+import React from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Phone, MessageCircle, Share2, Flag, Star, WifiOff, Clock3, CheckCircle2, Navigation, RotateCcw } from 'lucide-react'
+import { Sheet, Button, Chip, IconButton, useApp } from '../ui.jsx'
+import { CAPTAIN, fmtPrice, fmtTime, fmtClock, FREE_WAIT_SEC, WAIT_FEE_PER_MIN } from '../data.js'
+import { finalPrice, minutesAr, payOf, tripMinutes } from '../logic.js'
+
+export function CaptainCard({ onCall, onChat, unread }) {
+  return (
+    <div className="captain-card">
+      <div className="row gap-12">
+        <img className="avatar" src={CAPTAIN.avatar} alt="" />
+        <div className="grow stack">
+          <span className="body-lg">{CAPTAIN.name}</span>
+          <span className="body-sm row gap-4" style={{ color: 'var(--text-on-brand-muted)' }}>
+            <Star size={14} fill="var(--rating-filled)" color="var(--rating-filled)" /> {CAPTAIN.rating} · {CAPTAIN.trips} رحلة
+          </span>
+        </div>
+        {onChat && (
+          <span style={{ position: 'relative' }}>
+            <IconButton variant="brand" label="رسالة" onClick={onChat}>
+              <MessageCircle size={20} />
+            </IconButton>
+            {unread > 0 && <span className="badge">{unread}</span>}
+          </span>
+        )}
+        {onCall && (
+          <IconButton variant="brand" label="اتصال" onClick={onCall}>
+            <Phone size={20} />
+          </IconButton>
+        )}
+      </div>
+      <div className="sep" />
+      <div className="row gap-12">
+        <img className="car" src="/img/car-regular.png" alt="" />
+        <div className="grow stack">
+          <span className="body-lg">{CAPTAIN.car}</span>
+          <span className="body-sm" style={{ color: 'var(--text-on-brand-muted)' }}>
+            {CAPTAIN.color}
+          </span>
+        </div>
+        <div className="plate">
+          <div className="l">{CAPTAIN.plateLetters}</div>
+          <div className="n num">{CAPTAIN.plateNumber}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function SafetyCode({ emph }) {
+  return (
+    <div className={`safety-code ${emph ? 'emph' : ''}`}>
+      <div className="stack">
+        <span className="body-lg">رمز الأمان</span>
+        <span className="body-sm muted">قوله للكابتن</span>
+      </div>
+      <div className="digits">
+        {CAPTAIN.code.split('').map((d, i) => (
+          <span key={i}>{d}</span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default function TrackingSheet() {
+  const { s, act } = useApp()
+  if (s.phase === 'onTrip') return <OnTrip />
+  if (s.phase === 'found') return <Found />
+
+  const tr = s.trip
+  const remaining = Math.max(0, tr.dur - (s.tripT - tr.start))
+  const arrived = !!tr.arrivedAt
+  const mins = Math.max(1, Math.ceil(remaining / 60))
+  const progress = Math.min(1, 1 - remaining / tr.total)
+  const km = Math.max(0.1, (1.2 * remaining) / 240).toFixed(1)
+  const etaClock = fmtTime(s.clock + remaining)
+  const price = finalPrice(s)
+  const weakSec = s.scen.weakNet && s.weakSince ? Math.round((Date.now() - s.weakSince) / 1000) : 0
+  const waitSec = arrived ? s.tripT - tr.arrivedAt : 0
+  const freeLeft = FREE_WAIT_SEC - waitSec
+  const fee = freeLeft < 0 ? Math.ceil(-freeLeft / 60) * WAIT_FEE_PER_MIN : 0
+
+  return (
+    <Sheet id="tracking">
+      <div className="scroll stack gap-12">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div key={arrived ? 'arrived' : mins} className="h2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}>
+            {arrived ? 'الكابتن وصل' : `الكابتن جاي لك في ${minutesAr(mins)}`}
+          </motion.div>
+        </AnimatePresence>
+
+        {!arrived && (
+          <>
+            <div className="row between gap-8">
+              <span className="body-md muted num">
+                {km} كم · يوصلك {etaClock} م
+              </span>
+              {s.scen.weakNet ? (
+                <Chip variant="highlight" className="sm">
+                  <WifiOff size={14} /> آخر تحديث من {weakSec} ث
+                </Chip>
+              ) : tr.late ? (
+                <Chip variant="danger" className="sm">
+                  <Clock3 size={14} /> متأخر
+                </Chip>
+              ) : (
+                <Chip variant="success" className="sm">
+                  <span className="dot" /> في الطريق
+                </Chip>
+              )}
+            </div>
+            <div className="progress">
+              <span className="fill" style={{ width: `${progress * 100}%` }} />
+              <span className="knob" style={{ insetInlineStart: `calc(${progress * 100}% - 6px)` }} />
+            </div>
+          </>
+        )}
+
+        <AnimatePresence initial={false}>
+          {s.scen.weakNet && !arrived && (
+            <motion.div key="weak" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
+              <div className="banner info">
+                <WifiOff size={20} />
+                <span className="grow">النت ضعيف. بنعرض آخر مكان وصلنا للكابتن، واللوحة ورمز الأمان زي ما هم.</span>
+              </div>
+            </motion.div>
+          )}
+          {tr.late && !arrived && (
+            <motion.div key="late" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
+              <div className="banner warn">
+                <Clock3 size={20} />
+                <span className="grow">الكابتن اتأخر عن ميعاده. الوقت الجديد {etaClock} م، وتقدر تلغي مجانًا دلوقتي.</span>
+              </div>
+            </motion.div>
+          )}
+          {arrived && (
+            <motion.div key="arrived" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
+              {freeLeft > 0 ? (
+                <div className="banner success">
+                  <CheckCircle2 size={20} color="var(--icon-success)" />
+                  <span className="grow">الكابتن في انتظارك عند {tr.meetName}</span>
+                  <span className="body-md-m num">مجانًا {fmtClock(freeLeft / 1)}</span>
+                </div>
+              ) : (
+                <div className="banner warn">
+                  <Clock3 size={20} />
+                  <span className="grow">بدأ احتساب الانتظار: {fmtPrice(WAIT_FEE_PER_MIN)} للدقيقة</span>
+                  <span className="body-md-m num">+{fmtPrice(fee)}</span>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {arrived && <SafetyCode emph />}
+        <CaptainCard onCall={act.startCall} onChat={() => act.openSheet('chat')} unread={s.unread} />
+        {!arrived && <SafetyCode />}
+        {arrived && <div className="note plain">الرحلة هتبدأ لما الكابتن يدخل رمز الأمان</div>}
+
+        <div className="row gap-12">
+          <Button kind="secondary" size="md" onClick={() => act.openSheet('share')}>
+            <Share2 size={18} /> مشاركة الرحلة
+          </Button>
+          <Button kind="secondary" size="md" onClick={() => act.openSheet('report')}>
+            <Flag size={18} /> إبلاغ
+          </Button>
+        </div>
+        <div className="row between gap-8" style={{ minHeight: 32 }}>
+          <button className="body-sm muted ellipsis" style={{ textAlign: 'start' }} onClick={() => act.openSheet('tripDetails')}>
+            {s.dest?.short} · {fmtPrice(price)} · {payOf(s.payment).name}
+          </button>
+          <button className="body-md-m danger" onClick={() => act.askCancel('trip')}>
+            إلغاء
+          </button>
+        </div>
+      </div>
+    </Sheet>
+  )
+}
+
+function Found() {
+  const { s, act } = useApp()
+  return (
+    <Sheet id="found">
+      <div className="stack gap-12">
+        <motion.div className="row gap-12" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 14, delay: 0.15 }} style={{ display: 'grid', placeItems: 'center', width: 48, height: 48, borderRadius: 24, background: 'var(--bg-success-subtle)', flex: 'none' }}>
+            <CheckCircle2 size={26} color="var(--icon-success)" />
+          </motion.span>
+          <div className="stack">
+            <span className="h2" style={{ fontSize: 24, lineHeight: '36px' }}>
+              لقينا لك كابتن
+            </span>
+            <span className="body-md muted">{CAPTAIN.name} قبل طلبك وجاي لك في {minutesAr(4)}</span>
+          </div>
+        </motion.div>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+          <CaptainCard />
+        </motion.div>
+        <SafetyCode />
+        <Button onClick={act.track}>
+          <Navigation size={20} /> تتبع الكابتن
+        </Button>
+      </div>
+    </Sheet>
+  )
+}
+
+function OnTrip() {
+  const { s, act } = useApp()
+  const mins = tripMinutes(s)
+  return (
+    <Sheet id="ontrip">
+      <div className="stack gap-12">
+        <div className="stack">
+          <span className="h2">الرحلة بدأت</span>
+          <span className="body-md muted">
+            في الطريق لـ {s.dest?.name} · توصل {fmtTime(s.clock + mins * 60)} م
+          </span>
+        </div>
+        <CaptainCard />
+        <div className="row gap-12">
+          <Button kind="secondary" size="md" onClick={() => act.openSheet('share')}>
+            <Share2 size={18} /> مشاركة الرحلة
+          </Button>
+          <Button kind="secondary" size="md" onClick={() => act.openSheet('safety')}>
+            الأمان
+          </Button>
+        </div>
+        <div className="note plain">رحلة سعيدة. كده خلصت الشاشات المطلوبة في التمرين.</div>
+        <Button onClick={() => act.restart()}>
+          <RotateCcw size={20} /> جرّب الفلو من الأول
+        </Button>
+      </div>
+    </Sheet>
+  )
+}
