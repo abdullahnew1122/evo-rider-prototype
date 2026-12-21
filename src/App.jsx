@@ -611,6 +611,9 @@ export default function App() {
   return (
     <AppCtx.Provider value={ctx}>
       <div className={`stage ${fit.panel ? '' : 'compact'}`} onPointerDown={unlockAudio}>
+        <button className="demo-fab" aria-label="لوحة العرض" onClick={() => setDemoOpen(true)}>
+          <Settings2 size={16} />
+        </button>
         <div className="phone-box" style={{ width: 414 * scale, height: 868 * scale }}>
         <div className="phone-wrap" style={{ left: 12 * scale, top: 12 * scale, transform: `scale(${scale})` }}>
           <div className="phone" ref={phoneRef}>
@@ -732,9 +735,6 @@ export default function App() {
               )}
             </AnimatePresence>
 
-            <button className="demo-fab" aria-label="لوحة العرض" onClick={() => setDemoOpen(true)}>
-              <Settings2 size={18} />
-            </button>
             <AnimatePresence>
               {demoOpen && (
                 <motion.div className="demo-mobile" key="demo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
