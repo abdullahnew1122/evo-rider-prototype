@@ -139,7 +139,7 @@ export default function App() {
       enableLocation() {
         fx.confirm()
         set({ loc: 'granted', pickup: CURRENT, pickupKind: 'current' })
-        toast('اتفعّل الموقع وحددنا مكانك')
+        toast('تفعّل الموقع وحددنا مكانك')
       },
       useMeeting() {
         fx.select()
@@ -179,13 +179,13 @@ export default function App() {
         const place = { id: 'custom-' + Date.now(), name: pk.addr.name, sub: pk.addr.sub, short: pk.addr.name, pos: pk.center, base: 22 + Math.round(dist(pk.center, CURRENT.pos) / 30), min: 12 + Math.round(dist(pk.center, CURRENT.pos) / 25) }
         fx.confirm()
         if (pk.for === 'pickup') {
-          set({ pickup: { ...place, sub: 'نقطة التقاط حددتها على الخريطة' }, pickupKind: 'custom', pick: null })
-          toast('اتحددت نقطة الالتقاط')
+          set({ pickup: { ...place, sub: 'مكان ركوب حددته على الخريطة' }, pickupKind: 'custom', pick: null })
+          toast('تحدد مكان الركوب')
         } else if (pk.for === 'dest') {
           set({ dest: place, pick: null, homeMode: 'default', query: '' })
         } else if (pk.for === 'stop') {
           set({ stops: [...st.stops, place], pick: null, homeMode: 'default', query: '' })
-          toast('اتضافت محطة')
+          toast('انضافت وقفة')
         } else if (pk.for === 'tripPickup') {
           const moved = dist(pk.center, st.trip.meet)
           if (moved < 6) {
@@ -194,8 +194,8 @@ export default function App() {
           }
           if (moved > 45) {
             set({ pick: null })
-            openSheet('pickupPrice', { place: { ...place, sub: 'نقطة التقاط جديدة' }, delta: 2 })
-          } else a.applyTripPickup({ ...place, sub: 'نقطة التقاط جديدة' }, 0)
+            openSheet('pickupPrice', { place: { ...place, sub: 'مكان ركوب جديد' }, delta: 2 })
+          } else a.applyTripPickup({ ...place, sub: 'مكان ركوب جديد' }, 0)
         }
       },
       applyTripPickup(place, delta) {
@@ -212,18 +212,18 @@ export default function App() {
           trip: { ...tr, curve: captainCurve(pos, place.pos), start: st.tripT, dur: remaining, total: tr.total + Math.max(0, remaining - (tr.dur - (st.tripT - tr.start))), meet: place.pos, meetName: place.name },
         })
         fx.confirm()
-        toast('بعتنا للكابتن نقطة الالتقاط الجديدة')
+        toast('أرسلنا للكابتن مكان الركوب الجديد')
       },
       openSearch(forWhat = 'dest') {
         const st = sRef.current
         if (forWhat === 'stop' && st.stops.length >= 3) {
           fx.error()
-          toast('تقدر تضيف لحد 3 محطات بس', 'info')
+          toast('تقدر تضيف لين 3 وقفات بس', 'info')
           return
         }
         if (forWhat === 'stop' && !st.dest) {
           fx.error()
-          toast('حدد الوجهة الأول، وبعدها ضيف محطة', 'info')
+          toast('حدد الوجهة أول، وبعدها أضف وقفة', 'info')
           return
         }
         fx.open()
@@ -238,7 +238,7 @@ export default function App() {
         fx.select()
         if (st.searchFor === 'stop' && st.homeMode === 'search') {
           set({ stops: [...st.stops, place], homeMode: 'default', query: '' })
-          toast(`اتضافت محطة: ${place.short ?? place.name}`)
+          toast(`انضافت وقفة: ${place.short ?? place.name}`)
         } else {
           set({ dest: place, homeMode: 'default', query: '' })
         }
@@ -256,7 +256,7 @@ export default function App() {
         if (!st.dest) return
         if (!st.pickup) {
           fx.error()
-          toast('حدد نقطة الالتقاط الأول', 'info')
+          toast('حدد مكان الركوب أول', 'info')
           return
         }
         fx.confirm()
@@ -274,7 +274,7 @@ export default function App() {
       acceptNewPrice() {
         fx.confirm()
         set((p) => ({ priceBump: p.priceBump + p.pendingBump, pendingBump: 0, lockEnd: Date.now() + PRICE_LOCK_SEC * 1000, sheet: null }))
-        toast('السعر الجديد مثبت لمدة 5 دقايق')
+        toast('السعر الجديد ثابت لمدة 5 دقايق')
       },
       request() {
         const st = sRef.current
@@ -302,19 +302,19 @@ export default function App() {
         setTimeout(() => {
           fx.success()
           set({ paidDebt: true, sheet: null, sheetData: {} })
-          toast('اتسدد المبلغ، وبنكمل طلبك')
+          toast('تسدد المبلغ، وبنكمّل طلبك')
           setTimeout(() => a.request(), 700)
         }, 1300)
       },
       tryCheaper() {
         fx.select()
         set({ rideType: 'saver', lastType: 'saver', sheet: null, searchStart: Date.now() - 3000, searchNotified: true, waitForNotify: false })
-        toast('حوّلنا طلبك لـ توفير')
+        toast('حوّلنا طلبك على توفير')
       },
       waitAndNotify() {
         fx.confirm()
         set({ sheet: null, waitForNotify: true, searchStart: Date.now(), searchNotified: true })
-        toast('هنبعتلك إشعار أول ما نلاقي كابتن', 'bell')
+        toast('بنرسل لك إشعار أول ما نلقى كابتن', 'bell')
       },
       found() {
         const st = sRef.current
@@ -325,7 +325,7 @@ export default function App() {
           tripT: 0,
           trip: { curve: captainCurve(CAPTAIN_START, meet), start: 0, dur: TRIP_ETA, total: TRIP_ETA, acceptedAt: 0, late: false, arrivedAt: null, meet, meetName: st.pickup.name },
         })
-        if (st.waitForNotify) push('لقينا لك كابتن', `${CAPTAIN.name} قبل طلبك وجاي لك في ${minutesAr(4)}`)
+        if (st.waitForNotify) push('أبشر، لقينا لك كابتن', `${CAPTAIN.name} قبل طلبك وبيوصلك خلال ${minutesAr(4)}`)
         fx.success()
       },
       track() {
@@ -358,15 +358,15 @@ export default function App() {
         fx.message()
         const now = sRef.current.clock
         set((p) => ({ chat: [...p.chat, { me: true, text, t: now }], typing: true }))
-        const replies = ['تمام، أنا جاي في الطريق', 'حاضر، هستناك', 'تمام، شايف المكان على الخريطة', 'أوكي، دقيقتين وأكون عندك']
+        const replies = ['أبشر، أنا جايك بالطريق', 'تمام، بنتظرك', 'زين، شايف المكان على الخريطة', 'أوكي، دقيقتين وأكون عندك']
         setTimeout(() => {
-          const reply = text.includes('دقيقتين') ? 'ولا يهمك، خد وقتك' : text.includes('البوابة') ? 'تمام، أنا رايح على البوابة الرئيسية' : replies[sRef.current.chat.length % replies.length]
+          const reply = text.includes('دقيقتين') ? 'ولا يهمك، خذ راحتك' : text.includes('البوابة') ? 'تمام، أنا رايح للبوابة الرئيسية' : replies[sRef.current.chat.length % replies.length]
           fx.message()
           set((p) => ({ chat: [...p.chat, { me: false, text: reply, t: p.clock }], typing: false, unread: p.sheet === 'chat' ? 0 : p.unread + 1 }))
         }, 1800)
       },
       startCall() {
-        if (sRef.current.scen.weakNet) toast('النت ضعيف، المكالمة ممكن تقطع', 'info')
+        if (sRef.current.scen.weakNet) toast('النت ضعيف، ممكن المكالمة تنقطع', 'info')
         set({ call: { start: Date.now() }, sheet: null })
       },
       endCall() {
@@ -376,7 +376,7 @@ export default function App() {
       startOnTrip() {
         fx.success()
         set({ phase: 'onTrip', onTripStart: Date.now(), sheet: null })
-        toast('الكابتن دخّل رمز الأمان، الرحلة بدأت')
+        toast('الكابتن دخّل رمز الأمان، وبدأ المشوار')
       },
       arriveNow() {
         const st = sRef.current
@@ -466,7 +466,7 @@ export default function App() {
           const remaining = trip.dur - elapsed + 180
           trip = { ...trip, late: true, curve: captainCurve(pos, trip.meet), start: tripT, dur: remaining, total: trip.total + 180 }
           fx.notify()
-          setTimeout(() => toast('الكابتن اتأخر، والإلغاء بقى مجاني', 'info'), 0)
+          setTimeout(() => toast('الكابتن تأخر، والإلغاء صار مجاني', 'info'), 0)
         }
         if (!trip.arrivedAt && tripT - trip.start >= trip.dur) {
           trip = { ...trip, arrivedAt: tripT }
@@ -499,16 +499,16 @@ export default function App() {
     if (s.phase === 'home') {
       if (s.homeMode === 'search') return act.closeSearch()
       fx.tap()
-      return toast('دي أول خطوة في الرحلة', 'info')
+      return toast('هذي أول خطوة في المشوار', 'info')
     }
     if (s.phase === 'confirm') return act.backToHome()
     if (s.phase === 'searching') {
       fx.tap()
-      return toast('طلبك شغال. تقدر تلغيه من الزرار اللي تحت', 'info')
+      return toast('طلبك شغّال. تقدر تلغيه من الزر اللي تحت', 'info')
     }
     if (s.phase === 'cancelled') return act.afterCancel(true)
     fx.tap()
-    toast('الرحلة شغالة، تقدر تتابعها من هنا', 'info')
+    toast('المشوار شغّال، تقدر تتابعه من هنا', 'info')
   }
 
   const ctx = { s, set, act, setSheetH, sheetH, visibleH, phoneH }
@@ -608,7 +608,7 @@ export default function App() {
                   <div className="grow">
                     <div className="row between">
                       <b className="body-md-m">{s.push.title}</b>
-                      <span className="body-sm muted">دلوقتي</span>
+                      <span className="body-sm muted">الحين</span>
                     </div>
                     <div className="body-md">{s.push.body}</div>
                   </div>
@@ -711,7 +711,7 @@ function deriveMap(s, visibleH = 400) {
   }
 
   if (s.phase === 'home') {
-    if (s.pickup) markers.push({ kind: 'pickup', pos: pickupPos, label: s.pickupKind === 'meeting' ? MEETING.name : 'نقطة الالتقاط', pulse: s.pickupKind === 'current' })
+    if (s.pickup) markers.push({ kind: 'pickup', pos: pickupPos, label: s.pickupKind === 'meeting' ? MEETING.name : 'مكان الركوب', pulse: s.pickupKind === 'current' })
     if (s.pickupKind === 'current' && s.loc === 'granted') markers.push({ kind: 'meeting', pos: MEETING.pos })
     if (s.dest) {
       const pts = [pickupPos, ...s.stops.map((x) => x.pos), s.dest.pos]

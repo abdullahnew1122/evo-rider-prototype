@@ -28,9 +28,9 @@ export default function ConfirmSheet() {
     <Sheet id="confirm">
       <div className="scroll stack gap-12">
         <div className="row between">
-          <div className="h2">اختار رحلتك</div>
+          <div className="h2">اختر مشوارك</div>
           <button className="link" onClick={() => act.openSheet('fare')}>
-            تفاصيل الأجرة
+            تفاصيل السعر
           </button>
         </div>
 
@@ -47,11 +47,11 @@ export default function ConfirmSheet() {
         </div>
 
         <div className="chips">
-          <Chip className="num" onClick={() => act.toast(`السعر ده ثابت لحد ${fmtClock(left)} حتى لو الطلب زاد`, 'info')}>
-            <Lock size={16} /> السعر مثبت <span className="num" style={{ minWidth: 30 }}>{fmtClock(left)}</span>
+          <Chip className="num" onClick={() => act.toast(`هالسعر ثابت لين ${fmtClock(left)} حتى لو زاد الطلب`, 'info')}>
+            <Lock size={16} /> السعر ثابت لمدة <span className="num" style={{ minWidth: 30 }}>{fmtClock(left)}</span>
           </Chip>
           <Chip onClick={() => act.openSheet('demand')}>
-            <Zap size={16} /> الطلب عالي، السعر أعلى شوية
+            <Zap size={16} /> الطلب عالي، والسعر زايد شوي
           </Chip>
         </div>
 

@@ -103,12 +103,12 @@ function Permission() {
     <div className="stack gap-12">
       <Hero icon={<MapPin size={30} color="var(--map-pickup)" />} tone="success" />
       <div className="title-lg">اسمح لإيفو يعرف موقعك</div>
-      <div className="body-md muted">عشان نحدد نقطة الالتقاط بدقة، ونقترح عليك أقرب نقطة التقاء يقدر الكابتن يوصلها بسهولة.</div>
+      <div className="body-md muted">عشان نحدد مكان الركوب بدقة، ونقترح لك أقرب نقطة يقدر الكابتن يوصلها بسهولة.</div>
       <Button onClick={() => act.allowLocation(true)} sound={null}>
         اسمح بالموقع
       </Button>
       <Button kind="secondary" onClick={() => act.allowLocation(false)} sound={null}>
-        مش دلوقتي
+        مو الحين
       </Button>
     </div>
   )
@@ -136,7 +136,7 @@ function Fare() {
   ]
   return (
     <div className="stack gap-12">
-      <Head title="تفاصيل الأجرة" sub={`${t.name} · ${s.pickup?.name} ← ${s.dest?.short}`} onClose={act.closeSheet} />
+      <Head title="تفاصيل السعر" sub={`${t.name} · ${s.pickup?.name} ← ${s.dest?.short}`} onClose={act.closeSheet} />
       <div className="stack gap-8">
         {rows.map(([k, v]) => (
           <div key={k} className="row between body-md">
@@ -144,7 +144,7 @@ function Fare() {
             <span className="num">{fmtPrice(v)}</span>
           </div>
         ))}
-        {s.stops.length > 0 && <div className="body-sm muted">شامل {s.stops.length} محطة</div>}
+        {s.stops.length > 0 && <div className="body-sm muted">شامل {s.stops.length} وقفة</div>}
         {disc > 0 && (
           <div className="row between body-md" style={{ color: 'var(--icon-success)' }}>
             <span>خصم {s.promo}</span>
@@ -158,7 +158,7 @@ function Fare() {
         </div>
       </div>
       <div className="note card">
-        <Lock size={16} /> السعر ده مثبت، ومش هيزيد لو الطريق زحمة
+        <Lock size={16} /> هالسعر ثابت، وما يزيد لو الطريق زحمة
       </div>
       <Button kind="secondary" onClick={act.closeSheet} sound={null}>
         تمام
@@ -175,7 +175,7 @@ function Payment() {
     setTimeout(() => {
       set({ sheet: null })
       if (s.sheetData?.fromFail && id !== s.payment) {
-        act.toast(`غيّرنا الدفع لـ ${payOf(id).name}، اطلب تاني`)
+        act.toast(`غيّرنا الدفع إلى ${payOf(id).name}، اطلب مرة ثانية`)
       }
     }, 280)
   }
@@ -197,7 +197,7 @@ function Payment() {
         ))}
       </div>
       <div className="note plain">
-        <Info size={14} /> مع الدفع الإلكتروني بنحجز المبلغ مؤقتًا، ويتخصم بعد الرحلة
+        <Info size={14} /> مع الدفع الإلكتروني نحجز المبلغ مؤقتًا، وينخصم بعد المشوار
       </div>
     </div>
   )
@@ -223,7 +223,7 @@ function Promo() {
         set({ promo: c })
         setTimeout(() => {
           set({ sheet: null })
-          act.toast(`اتطبق ${PROMOS[c].desc}`)
+          act.toast(`تطبّق ${PROMOS[c].desc}`)
         }, 800)
       } else {
         setState('error')
@@ -245,16 +245,16 @@ function Promo() {
           kind="danger-soft"
           onClick={() => {
             set({ promo: null, sheet: null })
-            act.toast('اتشال كود الخصم', 'info')
+            act.toast('انشال كود الخصم', 'info')
           }}
         >
-          شيل الكود
+          احذف الكود
         </Button>
       </div>
     )
   return (
     <div className="stack gap-12">
-      <Head title="كود خصم" sub="اكتب الكود وهنحدّث السعر على طول" onClose={act.closeSheet} />
+      <Head title="كود خصم" sub="اكتب الكود ونحدّث السعر على طول" onClose={act.closeSheet} />
       <motion.div className={`field plain ${state === 'error' ? 'error' : 'active'}`} animate={state === 'error' ? { x: [0, -8, 8, -5, 5, 0] } : {}} transition={{ duration: 0.4 }}>
         <Tag size={20} />
         <input
@@ -270,12 +270,12 @@ function Promo() {
       <AnimatePresence mode="wait">
         {state === 'error' && (
           <motion.div key="e" className="body-md danger" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            الكود ده مش صالح أو خلصت مدته
+            هالكود غير صالح أو انتهت مدته
           </motion.div>
         )}
         {state === 'ok' && (
           <motion.div key="o" className="body-md" style={{ color: 'var(--icon-success)' }} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            اتطبق الخصم، والسعر الجديد {fmtPrice(finalPrice({ ...s, promo: code.trim().toUpperCase() }))}
+            تطبّق الخصم، والسعر الجديد {fmtPrice(finalPrice({ ...s, promo: code.trim().toUpperCase() }))}
           </motion.div>
         )}
       </AnimatePresence>
@@ -293,7 +293,7 @@ function CaptainPref() {
   const [note, setNote] = useState(s.note)
   return (
     <div className="stack gap-12">
-      <Head title="الكابتن وملاحظاتك" sub="الكابتن هيشوف اختيارك والملاحظة قبل ما يقبل" onClose={act.closeSheet} />
+      <Head title="الكابتن وملاحظاتك" sub="الكابتن بيشوف اختيارك وملاحظتك قبل ما يقبل" onClose={act.closeSheet} />
       <div className="stack gap-8">
         {CAPTAIN_PREFS.map((p) => (
           <button key={p.id} className={`reason-row ${pref === p.id ? 'selected' : ''}`} onClick={() => (fx.select(), setPref(p.id))} style={{ minHeight: 60 }}>
@@ -305,11 +305,11 @@ function CaptainPref() {
           </button>
         ))}
       </div>
-      <textarea className="textarea" value={note} onChange={(e) => setNote(e.target.value)} placeholder="ملاحظة للكابتن (اختياري): مثلًا أنا لابس جاكيت أزرق عند البوابة" maxLength={120} />
+      <textarea className="textarea" value={note} onChange={(e) => setNote(e.target.value)} placeholder="ملاحظة للكابتن (اختياري): مثلًا لابس جاكيت أزرق عند البوابة" maxLength={120} />
       <Button
         onClick={() => {
           set({ captainPref: pref, note: note.trim(), sheet: null })
-          act.toast('اتحفظ اختيارك')
+          act.toast('انحفظ اختيارك')
         }}
         sound="confirm"
       >
@@ -324,8 +324,8 @@ function Demand() {
   return (
     <div className="stack gap-12">
       <Hero icon={<Zap size={28} />} tone="warn" />
-      <div className="title-lg">ليه السعر أعلى شوية؟</div>
-      <div className="body-md muted">فيه طلبات كتير حوالين موقعك دلوقتي والكباتن المتاحين أقل، فالسعر زاد 10%. السعر اللي شايفه مثبت لمدة 5 دقايق ومش هيتغير بعد ما تطلب.</div>
+      <div className="title-lg">ليش السعر زايد شوي؟</div>
+      <div className="body-md muted">فيه طلبات كثيرة حولك الحين والكباتن المتاحين أقل، فزاد السعر 10%. السعر اللي تشوفه ثابت لمدة 5 دقايق وما يتغير بعد ما تطلب.</div>
       <Button kind="secondary" onClick={act.closeSheet} sound={null}>
         فهمت
       </Button>
@@ -340,8 +340,8 @@ function PriceExpired() {
   return (
     <div className="stack gap-12">
       <Hero icon={<Clock size={28} />} tone="warn" />
-      <div className="title-lg">السعر اتحدّث</div>
-      <div className="body-md muted">عدّى 5 دقايق على السعر المثبت، فحسبناه تاني على حسب الطلب دلوقتي. لازم توافق على السعر الجديد قبل ما تطلب.</div>
+      <div className="title-lg">تحدّث السعر</div>
+      <div className="body-md muted">مرّت 5 دقايق على السعر الثابت، فحسبناه من جديد حسب الطلب الحين. لازم توافق على السعر الجديد قبل ما تطلب.</div>
       <div className="row gap-12" style={{ alignItems: 'baseline' }}>
         <span className="h1 num">{fmtPrice(newP)}</span>
         <s className="body-lg muted num">{fmtPrice(oldP)}</s>
@@ -362,11 +362,11 @@ function Debt() {
   return (
     <div className="stack gap-12">
       <Hero icon={<Wallet size={28} color="var(--text-danger)" />} tone="danger" />
-      <div className="title-lg">عليك {fmtPrice(DEBT)} من رحلة سابقة</div>
-      <div className="body-md muted">لازم تسدد المبلغ ده قبل ما تطلب رحلة جديدة. ده باقي رحلة يوم 18 ديسمبر اللي اتدفعت كاش ناقص.</div>
+      <div className="title-lg">عليك {fmtPrice(DEBT)} من مشوار سابق</div>
+      <div className="body-md muted">لازم تسدد هالمبلغ قبل ما تطلب مشوار جديد. هذا باقي مشوار يوم 18 ديسمبر اللي اندفع كاش ناقص.</div>
       <div className="banner info">
         <CreditCard size={20} />
-        <span className="grow">هيتخصم من {payOf(s.payment === 'cash' ? 'apple' : s.payment).name}</span>
+        <span className="grow">بينخصم من {payOf(s.payment === 'cash' ? 'apple' : s.payment).name}</span>
       </div>
       <Button onClick={act.payDebt} loading={paying} sound="tap">
         سدد {fmtPrice(DEBT)}
@@ -386,13 +386,13 @@ function PayFail() {
       <Hero icon={<AlertCircle size={30} color="var(--text-danger)" />} tone="danger" />
       <div className="title-lg">تعذّر الدفع</div>
       <div className="body-md muted">
-        البنك رفض حجز {fmtPrice(price)} على {payOf(s.payment).name}. الرحلة متعملتش ومفيش أي مبلغ اتخصم.
+        البنك رفض حجز {fmtPrice(price)} من {payOf(s.payment).name}. المشوار ما انطلب وما انخصم أي مبلغ.
       </div>
       <Button onClick={() => (fx.open(), set({ sheet: 'payment', sheetData: { fromFail: true } }))} sound={null}>
         غيّر طريقة الدفع
       </Button>
       <Button kind="secondary" onClick={() => (set({ sheet: null }), setTimeout(act.request, 200))} sound={null}>
-        حاول تاني
+        حاول مرة ثانية
       </Button>
     </div>
   )
@@ -404,13 +404,13 @@ function NoCaptain() {
   return (
     <div className="stack gap-12">
       <Hero icon={<Car size={28} />} tone="warn" />
-      <div className="title-lg">مفيش كابتن {typeOf(s.rideType).name} متاح دلوقتي</div>
-      <div className="body-md muted">الطلب عالي حواليك. جرّب نوع تاني فيه كباتن قريبين، أو استنى وهنبعتلك إشعار أول ما نلاقي.</div>
+      <div className="title-lg">ما فيه كابتن {typeOf(s.rideType).name} متاح الحين</div>
+      <div className="body-md muted">البحث طوّل؟ جرّب نوع أسرع فيه كباتن قريبين، أو انتظر ونعلمك أول ما نلقى كابتن.</div>
       <button className="ride-card" onClick={act.tryCheaper}>
         <img src={saver.img} alt="" />
         <span className="txt stack">
           <span className="body-lg">
-            {saver.name} <span className="tag">أسرع دلوقتي</span>
+            {saver.name} <span className="tag">أسرع الحين</span>
           </span>
           <span className="body-md muted">كابتن على بعد 2 د</span>
         </span>
@@ -420,7 +420,7 @@ function NoCaptain() {
         اطلب {saver.name} · {fmtPrice(finalPrice(s, 'saver'))}
       </Button>
       <Button kind="secondary" onClick={act.waitAndNotify} sound={null}>
-        استنى وابعتلي إشعار
+        انتظر وعلّمني بإشعار
       </Button>
       <button className="body-md-m danger" style={{ padding: 8 }} onClick={() => act.askCancel('search')}>
         إلغاء الطلب
@@ -441,20 +441,20 @@ function CancelReason() {
   return (
     <div className="stack gap-12">
       <div className="stack">
-        <span className="h2">{where === 'trip' ? 'ليه عايز تلغي الرحلة؟' : 'ليه عايز تلغي الطلب؟'}</span>
-        <span className="body-md muted">اختار السبب عشان نكمل الإلغاء</span>
+        <span className="h2">{where === 'trip' ? 'ليش تبي تلغي المشوار؟' : 'ليش تبي تلغي الطلب؟'}</span>
+        <span className="body-md muted">اختر السبب عشان نكمّل الإلغاء</span>
       </div>
       {where === 'trip' &&
         (free ? (
           <div className="banner success">
             <CheckCircle2 size={20} color="var(--icon-success)" />
-            <span className="grow">{s.trip?.late ? 'الإلغاء مجاني لأن الكابتن اتأخر' : 'الإلغاء لسه مجاني'}</span>
+            <span className="grow">{s.trip?.late ? 'الإلغاء مجاني لأن الكابتن تأخر' : 'الإلغاء للحين مجاني'}</span>
             {!s.trip?.late && freeLeft > 0 && <span className="body-md-m num">{fmtClock(freeLeft)}</span>}
           </div>
         ) : (
           <div className="banner danger">
             <AlertCircle size={20} />
-            <span className="grow">عدّت مهلة الإلغاء المجاني، فهيتخصم {fmtPrice(CANCEL_FEE)} رسوم إلغاء</span>
+            <span className="grow">خلصت مهلة الإلغاء المجاني، فبينخصم {fmtPrice(CANCEL_FEE)} رسوم إلغاء</span>
           </div>
         ))}
       <div className="stack gap-8">
@@ -474,10 +474,10 @@ function CancelReason() {
       </div>
       <div className="btn-row">
         <Button kind="danger" disabled={!valid} loading={cancelling} onClick={() => act.confirmCancel(where, free)} sound="tap">
-          {free ? 'تأكيد الإلغاء' : `إلغاء بـ ${fmtPrice(CANCEL_FEE)}`}
+          {free ? 'أكّد الإلغاء' : `ألغِ بـ ${fmtPrice(CANCEL_FEE)}`}
         </Button>
         <Button kind="secondary" onClick={act.closeSheet} disabled={cancelling} sound={null}>
-          {where === 'trip' ? 'متابعة الرحلة' : 'متابعة الطلب'}
+          {where === 'trip' ? 'كمّل المشوار' : 'كمّل الطلب'}
         </Button>
       </div>
     </div>
@@ -490,17 +490,17 @@ function CancelResult() {
   return (
     <div className="stack gap-12" style={{ alignItems: 'center', textAlign: 'center' }}>
       <Hero icon={<CircleSlash size={28} />} tone="warm" />
-      <div className="h2">{where === 'trip' ? 'اتلغت الرحلة' : 'تم إلغاء الطلب'}</div>
+      <div className="h2">{where === 'trip' ? 'انلغى المشوار' : 'انلغى طلبك'}</div>
       {free ? (
         <Chip variant="success">
-          <span className="dot" /> بدون رسوم
+          <span className="dot" /> بدون أي رسوم
         </Chip>
       ) : (
-        <Chip variant="danger">اتخصم {fmtPrice(CANCEL_FEE)} رسوم إلغاء</Chip>
+        <Chip variant="danger">انخصم {fmtPrice(CANCEL_FEE)} رسوم إلغاء</Chip>
       )}
-      <div className="body-md muted">{s.payment !== 'cash' && free ? 'المبلغ اللي اتحجز على بطاقتك هيرجع خلال دقايق.' : 'شكرًا إنك قلت لنا السبب، ده بيساعدنا نحسّن.'}</div>
+      <div className="body-md muted">{s.payment !== 'cash' && free ? 'المبلغ اللي انحجز من بطاقتك بيرجع لك خلال دقايق.' : 'مشكور إنك قلت لنا السبب، هذا يساعدنا نتحسّن.'}</div>
       <Button onClick={() => act.afterCancel(false)} sound={null}>
-        اطلب تاني
+        اطلب مرة ثانية
       </Button>
       <Button kind="secondary" onClick={() => act.afterCancel(true)} sound={null}>
         رجوع للرئيسية
@@ -529,7 +529,7 @@ function Chat() {
         <img src={CAPTAIN.avatar} alt="" style={{ width: 40, height: 40, borderRadius: 20, objectFit: 'cover' }} />
         <div className="grow stack">
           <span className="body-lg-b">{CAPTAIN.name}</span>
-          <span className="body-sm muted">رقمك مخفي · الرسايل جوه إيفو بس</span>
+          <span className="body-sm muted">رقمك مخفي · الرسايل داخل إيفو بس</span>
         </div>
         <IconButton variant="sm" label="اتصال" onClick={act.startCall}>
           <PhoneCall size={18} />
@@ -541,7 +541,7 @@ function Chat() {
       <div className="divider" />
       <div className="scroll grow" ref={listRef} style={{ maxHeight: 300 }}>
         <div className="chat-list">
-          {s.chat.length === 0 && <div className="note plain" style={{ padding: 24 }}>ابعت للكابتن رسالة، أو اختار رد سريع</div>}
+          {s.chat.length === 0 && <div className="note plain" style={{ padding: 24 }}>أرسل للكابتن رسالة، أو اختر رد سريع</div>}
           {s.chat.map((m, i) => (
             <motion.div key={i} className={`bubble ${m.me ? 'me' : 'them'}`} initial={{ opacity: 0, y: 10, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
               {m.text}
@@ -568,7 +568,7 @@ function Chat() {
         <div className="field plain">
           <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send(text)} placeholder="اكتب رسالة" />
         </div>
-        <button className="icon-btn" style={{ background: 'var(--bg-brand)', color: '#fff' }} onClick={() => send(text)} aria-label="ابعت" disabled={!text.trim()}>
+        <button className="icon-btn" style={{ background: 'var(--bg-brand)', color: '#fff' }} onClick={() => send(text)} aria-label="أرسل" disabled={!text.trim()}>
           <Send size={20} style={{ transform: 'scaleX(-1)' }} />
         </button>
       </div>
@@ -594,7 +594,7 @@ function ShareTrip() {
   const native = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'رحلتي على إيفو', text: 'تابع رحلتي على إيفو', url: 'https://' + link })
+        await navigator.share({ title: 'مشواري على إيفو', text: 'تابع مشواري على إيفو', url: 'https://' + link })
       } catch (e) {
         /* user closed */
       }
@@ -602,13 +602,13 @@ function ShareTrip() {
   }
   return (
     <div className="stack gap-12">
-      <Head title="شارك رحلتك" sub="اللي تبعتله يقدر يتابع الكابتن على الخريطة لحد ما توصل" onClose={act.closeSheet} />
+      <Head title="شارك مشوارك" sub="اللي ترسل له يقدر يتابع الكابتن على الخريطة لين توصل" onClose={act.closeSheet} />
       <div className="row gap-8 suggest-pill" style={{ minHeight: 52 }}>
         <span className="num" style={{ direction: 'ltr' }}>
           {link}
         </span>
         <Chip variant={copied ? 'success' : 'brand'} className="sm" onClick={copy} sound={null}>
-          {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'اتنسخ' : 'انسخ'}
+          {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? 'انتسخ' : 'انسخ'}
         </Chip>
       </div>
       <div className="stack">
@@ -630,10 +630,10 @@ function ShareTrip() {
               >
                 {sent[c.id] ? (
                   <>
-                    <Check size={14} /> اتبعت
+                    <Check size={14} /> انرسل
                   </>
                 ) : (
-                  'ابعت'
+                  'أرسل'
                 )}
               </Chip>
             }
@@ -641,7 +641,7 @@ function ShareTrip() {
         ))}
       </div>
       <Button kind="secondary" onClick={native}>
-        <Share2 size={18} /> مشاركة بطريقة تانية
+        <Share2 size={18} /> شارك بطريقة ثانية
       </Button>
     </div>
   )
@@ -652,15 +652,15 @@ function Safety() {
   const [sos, setSos] = useState(false)
   return (
     <div className="stack gap-12">
-      <Head title="مركز الأمان" sub="كل اللي محتاجه لو حسيت إن فيه حاجة مش مظبوطة" onClose={act.closeSheet} />
+      <Head title="مركز الأمان" sub="كل اللي تحتاجه لو حسيت إن فيه شي مو طبيعي" onClose={act.closeSheet} />
       <div className="banner success">
         <BadgeCheck size={20} color="var(--icon-success)" />
         <span className="grow">
-          الكابتن متحقق منه: هوية ورخصة وعربية. اللوحة <b className="num">{CAPTAIN.plateLetters} {CAPTAIN.plateNumber}</b>
+          الكابتن موثّق: هوية ورخصة وسيارة. اللوحة <b className="num">{CAPTAIN.plateLetters} {CAPTAIN.plateNumber}</b>
         </span>
       </div>
-      <PlaceRow icon={<Share2 size={20} />} title="شارك رحلتك" sub="مع حد بتثق فيه" onClick={() => (fx.open(), set({ sheet: 'share' }))} sound={null} />
-      <PlaceRow icon={<Flag size={20} />} title="بلّغ عن مشكلة" sub="فريق الأمان بيرد على طول" onClick={() => (fx.open(), set({ sheet: 'report' }))} sound={null} />
+      <PlaceRow icon={<Share2 size={20} />} title="شارك مشوارك" sub="مع أحد تثق فيه" onClick={() => (fx.open(), set({ sheet: 'share' }))} sound={null} />
+      <PlaceRow icon={<Flag size={20} />} title="بلّغ عن مشكلة" sub="فريق الأمان يرد على طول" onClick={() => (fx.open(), set({ sheet: 'report' }))} sound={null} />
       <AnimatePresence mode="wait" initial={false}>
         {!sos ? (
           <motion.div key="a" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -672,7 +672,7 @@ function Safety() {
           <motion.div key="b" className="stack gap-8" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
             <div className="banner danger">
               <AlertCircle size={20} />
-              <span className="grow">هنتصل بـ 911 ونبعت لهم مكانك وبيانات الرحلة. ده بروتوتايب، فمفيش مكالمة حقيقية هتطلع.</span>
+              <span className="grow">بنتصل على 911 ونرسل لهم مكانك وبيانات المشوار. هذا بروتوتايب، فما فيه مكالمة حقيقية بتطلع.</span>
             </div>
             <div className="btn-row">
               <Button
@@ -680,10 +680,10 @@ function Safety() {
                 size="md"
                 onClick={() => {
                   setSos(false)
-                  act.toast('في التطبيق الحقيقي، المكالمة هتبدأ فورًا', 'info')
+                  act.toast('في التطبيق الحقيقي، المكالمة تبدأ على طول', 'info')
                 }}
               >
-                أيوه، اتصل
+                إيه، اتصل
               </Button>
               <Button kind="secondary" size="md" onClick={() => setSos(false)}>
                 رجوع
@@ -705,7 +705,7 @@ function Report() {
   const valid = sel !== null && (!isOther || text.trim().length > 1)
   return (
     <div className="stack gap-12">
-      <Head title="بلّغ عن مشكلة" sub="البلاغ بيوصل لفريق الأمان، والكابتن مش هيعرف إنك بلّغت" onClose={act.closeSheet} />
+      <Head title="بلّغ عن مشكلة" sub="البلاغ يوصل لفريق الأمان، والكابتن ما بيعرف إنك بلّغت" onClose={act.closeSheet} />
       <div className="stack gap-8">
         {REPORT_REASONS.map((r, i) => (
           <button key={r} className={`reason-row ${sel === i ? 'selected' : ''}`} onClick={() => (fx.select(), setSel(i))}>
@@ -723,11 +723,11 @@ function Report() {
           setTimeout(() => {
             fx.confirm()
             act.closeSheet()
-            act.toast('وصلنا بلاغك، وهنرد عليك خلال 24 ساعة')
+            act.toast('وصلنا بلاغك، وبنرد عليك خلال 24 ساعة')
           }, 900)
         }}
       >
-        ابعت البلاغ
+        أرسل البلاغ
       </Button>
     </div>
   )
@@ -738,17 +738,17 @@ function TripDetails() {
   const arrived = !!s.trip?.arrivedAt
   return (
     <div className="stack gap-12">
-      <Head title="تفاصيل الرحلة" onClose={act.closeSheet} />
+      <Head title="تفاصيل المشوار" onClose={act.closeSheet} />
       <div className="summary-card stack gap-12">
         <RouteSummary s={s} />
         <div className="divider" />
         <div className="facts">
           <div className="fact">
-            <div className="k">نوع الرحلة</div>
+            <div className="k">نوع المشوار</div>
             <div className="v">{typeOf(s.rideType).name}</div>
           </div>
           <div className="fact">
-            <div className="k">التكلفة</div>
+            <div className="k">السعر</div>
             <div className="v num">{fmtPrice(finalPrice(s))}</div>
           </div>
           <div className="fact">
@@ -756,20 +756,20 @@ function TripDetails() {
             <div className="v">{payOf(s.payment).name}</div>
           </div>
           <div className="fact">
-            <div className="k">مدة الرحلة</div>
+            <div className="k">مدة المشوار</div>
             <div className="v">{tripMinutes(s)} د</div>
           </div>
         </div>
       </div>
       <PlaceRow
         icon={<Pencil size={18} />}
-        title="تعديل نقطة الالتقاط"
-        sub={arrived ? 'الكابتن وصل، مينفعش تتعدل دلوقتي' : 'قبل ما الكابتن يوصل. لو السعر اتغير هتشوفه الأول'}
+        title="عدّل مكان الركوب"
+        sub={arrived ? 'الكابتن وصل، ما تقدر تعدّله الحين' : 'قبل ما يوصل الكابتن. لو تغيّر السعر بتشوفه أول'}
         onClick={arrived ? () => (fx.error(), act.toast('الكابتن وصل خلاص', 'info')) : () => act.startPick('tripPickup')}
         sound={null}
       />
       <Button kind="danger-soft" onClick={() => (set({ sheet: null }), setTimeout(() => act.askCancel('trip'), 250))} sound={null}>
-        إلغاء الرحلة
+        ألغِ المشوار
       </Button>
     </div>
   )
@@ -783,13 +783,13 @@ function PickupPrice() {
   return (
     <div className="stack gap-12">
       <Hero icon={<MapPin size={28} color="var(--map-pickup)" />} tone="success" />
-      <div className="title-lg">السعر هيتغير مع النقطة الجديدة</div>
-      <div className="body-md muted">نقطة الالتقاط الجديدة ({place.name}) أبعد شوية عن الكابتن، فالسعر بقى {fmtPrice(newP)} بدل {fmtPrice(oldP)}.</div>
+      <div className="title-lg">بيتغير السعر مع المكان الجديد</div>
+      <div className="body-md muted">مكان الركوب الجديد ({place.name}) أبعد شوي عن الكابتن، فصار السعر {fmtPrice(newP)} بدل {fmtPrice(oldP)}.</div>
       <Button onClick={() => act.applyTripPickup(place, delta)} sound={null}>
         موافق على {fmtPrice(newP)}
       </Button>
       <Button kind="secondary" onClick={act.closeSheet} sound={null}>
-        خليني على النقطة القديمة
+        خلّني على المكان القديم
       </Button>
     </div>
   )
@@ -839,10 +839,10 @@ export function CallScreen() {
         {CAPTAIN.name}
       </div>
       <div className="body-md num" style={{ color: 'var(--text-on-brand-muted)' }}>
-        {connected ? fmtClock(el - 4) : 'بنتصل...'}
+        {connected ? fmtClock(el - 4) : 'جاري الاتصال...'}
       </div>
       <div className="body-sm" style={{ color: 'var(--text-on-brand-muted)', marginTop: 8 }}>
-        مكالمة عبر إيفو · رقمك ورقم الكابتن مخفيين
+        مكالمة عبر إيفو · رقمك ورقم الكابتن مخفية
       </div>
       <div className="controls">
         <div>

@@ -3,10 +3,10 @@ import { MapPin, Hand } from 'lucide-react'
 import { Sheet, Button, PlaceRow, useApp } from '../ui.jsx'
 
 const TITLES = {
-  pickup: ['حرّك الخريطة لنقطة الالتقاط', 'تأكيد نقطة الالتقاط'],
-  tripPickup: ['حرّك الخريطة للنقطة الجديدة', 'ابعت النقطة للكابتن'],
-  dest: ['حرّك الخريطة لحد وجهتك', 'تأكيد الوجهة'],
-  stop: ['حرّك الخريطة لمكان المحطة', 'تأكيد المحطة'],
+  pickup: ['حرّك الخريطة وحدّد مكان الركوب', 'أكّد مكان الركوب'],
+  tripPickup: ['حرّك الخريطة للمكان الجديد', 'أرسل المكان للكابتن'],
+  dest: ['حرّك الخريطة وحدّد وجهتك', 'أكّد الوجهة'],
+  stop: ['حرّك الخريطة وحدّد الوقفة', 'أكّد الوقفة'],
 }
 
 export default function PickSheet() {
@@ -27,9 +27,9 @@ export default function PickSheet() {
         <PlaceRow
           icon={<MapPin size={20} color={pk.for === 'pickup' || pk.for === 'tripPickup' ? 'var(--map-pickup)' : 'var(--map-destination)'} />}
           title={busy ? <span className="skel" style={{ display: 'inline-block', width: 170, height: 16 }} /> : pk.addr.name}
-          sub={busy ? 'بنحدد العنوان...' : pk.addr.sub}
+          sub={busy ? 'نحدد العنوان...' : pk.addr.sub}
         />
-        {pk.for === 'tripPickup' && <div className="note card">لو النقطة الجديدة أبعد، ممكن السعر يتغير وهتشوفه قبل ما نبعته للكابتن.</div>}
+        {pk.for === 'tripPickup' && <div className="note card">لو المكان الجديد أبعد، ممكن يتغير السعر وبتشوفه قبل ما نرسله للكابتن.</div>}
         <Button onClick={act.confirmPick} disabled={busy || unchanged} sound={null}>
           {cta}
         </Button>

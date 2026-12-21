@@ -6,7 +6,7 @@ export const MAP = { w: 672, h: 1456, zoom: 1.15, src: '/img/map.jpg' }
 export const CURRENT = {
   id: 'current',
   name: 'شارع العليا العام',
-  sub: 'الالتقاط من موقعك الحالي',
+  sub: 'بنمرّك من مكانك الحالي',
   pos: { x: 330, y: 440 },
 }
 
@@ -22,7 +22,7 @@ export const PLACES = [
   { id: 'airport', name: 'مطار الملك خالد الدولي', short: 'مطار الملك خالد', sub: 'صالة 5', pos: { x: 110, y: 360 }, km: 14.2, min: 28, base: 29, recent: true },
   { id: 'riyadhpark', name: 'رياض بارك', short: 'رياض بارك', sub: 'طريق الملك فهد', pos: { x: 560, y: 520 }, km: 6.4, min: 14, base: 19, recent: true },
   { id: 'home', name: 'البيت', short: 'البيت', sub: 'حي الورود، شارع الضباب', pos: { x: 520, y: 372 }, km: 4.1, min: 11, base: 16, saved: 'home' },
-  { id: 'work', name: 'الشغل', short: 'الشغل', sub: 'برج المملكة، العليا', pos: { x: 160, y: 520 }, km: 5.3, min: 13, base: 18, saved: 'work' },
+  { id: 'work', name: 'الدوام', short: 'الدوام', sub: 'برج المملكة، العليا', pos: { x: 160, y: 520 }, km: 5.3, min: 13, base: 18, saved: 'work' },
   { id: 'boulevard', name: 'بوليفارد رياض سيتي', short: 'البوليفارد', sub: 'حي حطين', pos: { x: 30, y: 470 }, km: 17.8, min: 31, base: 34 },
   { id: 'kingdom', name: 'برج المملكة', short: 'برج المملكة', sub: 'طريق الملك فهد، العليا', pos: { x: 160, y: 520 }, km: 5.3, min: 13, base: 18 },
   { id: 'ksu', name: 'جامعة الملك سعود', short: 'جامعة الملك سعود', sub: 'الدرعية', pos: { x: 40, y: 400 }, km: 12.5, min: 22, base: 26 },
@@ -60,18 +60,18 @@ export const PAYMENTS = [
   { id: 'apple', name: 'Apple Pay', sub: 'البطاقة الافتراضية', card: true },
   { id: 'visa', name: 'فيزا •••• 4242', sub: 'تنتهي 08/28', card: true },
   { id: 'mada', name: 'مدى •••• 7781', sub: 'تنتهي 02/27', card: true },
-  { id: 'cash', name: 'كاش', sub: 'تدفع للكابتن في الآخر', card: false },
+  { id: 'cash', name: 'كاش', sub: 'تدفع للكابتن آخر المشوار', card: false },
 ]
 
 export const PROMOS = {
-  EVO10: { label: 'EVO10', kind: 'percent', value: 10, desc: 'خصم 10% على الرحلة' },
+  EVO10: { label: 'EVO10', kind: 'percent', value: 10, desc: 'خصم 10% على المشوار' },
   WELCOME: { label: 'WELCOME', kind: 'amount', value: 5, desc: 'خصم 5 ر.س' },
 }
 
 export const CAPTAIN_PREFS = [
   { id: 'any', name: 'أي كابتن', sub: 'أسرع كابتن متاح' },
-  { id: 'top', name: 'تقييم 4.8 وأعلى', sub: 'ممكن يزوّد وقت الانتظار شوية' },
-  { id: 'quiet', name: 'رحلة هادية', sub: 'الكابتن هيعرف إنك تفضّل الهدوء' },
+  { id: 'top', name: 'تقييم 4.8 وأعلى', sub: 'ممكن يطوّل الانتظار شوي' },
+  { id: 'quiet', name: 'مشوار هادي', sub: 'الكابتن بيعرف إنك تحب الهدوء' },
 ]
 
 export const CAPTAIN = {
@@ -94,17 +94,17 @@ export const SEARCH_CARS = [
   { x: 230, y: 520, r: 200 }, { x: 460, y: 470, r: 80 },
 ]
 
-export const CANCEL_REASONS_SEARCH = ['اتأخر العثور على كابتن', 'غيرت رأيي', 'الموقع أو الوجهة غلط', 'هطلبه بخيار تاني', 'أخرى']
-export const CANCEL_REASONS_TRIP = ['الكابتن اتأخر', 'الكابتن طلب مني ألغي', 'غيرت رأيي', 'الموقع أو الوجهة غلط', 'أخرى']
-export const REPORT_REASONS = ['الكابتن بيسوق بشكل خطر', 'العربية أو اللوحة مختلفة', 'الكابتن طلب مني ألغي', 'مشكلة في السعر', 'حاجة تانية']
+export const CANCEL_REASONS_SEARCH = ['تأخرتوا تلقون كابتن', 'غيّرت رأيي', 'الموقع أو الوجهة غلط', 'بطلب بخيار ثاني', 'سبب ثاني']
+export const CANCEL_REASONS_TRIP = ['الكابتن تأخر', 'الكابتن طلب مني ألغي', 'غيّرت رأيي', 'الموقع أو الوجهة غلط', 'سبب ثاني']
+export const REPORT_REASONS = ['الكابتن يسوق بطريقة خطرة', 'السيارة أو اللوحة مختلفة', 'الكابتن طلب مني ألغي', 'مشكلة في السعر', 'شي ثاني']
 
 export const CONTACTS = [
-  { id: 'mom', name: 'ماما', sub: 'جهة اتصال طوارئ' },
-  { id: 'ahmed', name: 'أحمد', sub: 'آخر مشاركة: امبارح' },
+  { id: 'mom', name: 'أمي', sub: 'جهة اتصال طوارئ' },
+  { id: 'ahmed', name: 'أحمد', sub: 'آخر مشاركة: أمس' },
   { id: 'sara', name: 'سارة', sub: '+966 5• ••• ••45' },
 ]
 
-export const QUICK_REPLIES = ['أنا عند البوابة الرئيسية', 'نازل حالًا', 'ممكن تستناني دقيقتين؟']
+export const QUICK_REPLIES = ['أنا عند البوابة الرئيسية', 'نازل الحين', 'تقدر تنتظرني دقيقتين؟']
 
 export const CANCEL_FEE = 10
 export const FREE_CANCEL_SEC = 120 // sim seconds after acceptance

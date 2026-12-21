@@ -33,7 +33,7 @@ export function tripMinutes(s) {
 export function minutesAr(n) {
   if (n <= 1) return 'دقيقة'
   if (n === 2) return 'دقيقتين'
-  if (n <= 10) return `${n} دقائق`
+  if (n <= 10) return `${n} دقايق`
   return `${n} دقيقة`
 }
 

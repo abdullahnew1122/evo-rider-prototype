@@ -13,7 +13,7 @@ export function CaptainCard({ onCall, onChat, unread }) {
         <div className="grow stack">
           <span className="body-lg">{CAPTAIN.name}</span>
           <span className="body-sm row gap-4" style={{ color: 'var(--text-on-brand-muted)' }}>
-            <Star size={14} fill="var(--rating-filled)" color="var(--rating-filled)" /> {CAPTAIN.rating} · {CAPTAIN.trips} رحلة
+            <Star size={14} fill="var(--rating-filled)" color="var(--rating-filled)" /> {CAPTAIN.rating} · {CAPTAIN.trips} مشوار
           </span>
         </div>
         {onChat && (
@@ -53,7 +53,7 @@ export function SafetyCode({ emph }) {
     <div className={`safety-code ${emph ? 'emph' : ''}`}>
       <div className="stack">
         <span className="body-lg">رمز الأمان</span>
-        <span className="body-sm muted">قوله للكابتن</span>
+        <span className="body-sm muted">قل الرمز للكابتن</span>
       </div>
       <div className="digits">
         {CAPTAIN.code.split('').map((d, i) => (
@@ -87,7 +87,7 @@ export default function TrackingSheet() {
       <div className="scroll stack gap-12">
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div key={arrived ? 'arrived' : mins} className="h2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}>
-            {arrived ? 'الكابتن وصل' : `الكابتن جاي لك في ${minutesAr(mins)}`}
+            {arrived ? 'الكابتن وصل' : `الكابتن بيوصلك خلال ${minutesAr(mins)}`}
           </motion.div>
         </AnimatePresence>
 
@@ -95,7 +95,7 @@ export default function TrackingSheet() {
           <>
             <div className="row between gap-8">
               <span className="body-md muted num">
-                {km} كم · يوصلك {etaClock} م
+                {km} كم · يوصل {etaClock} م
               </span>
               {s.scen.weakNet ? (
                 <Chip variant="highlight" className="sm">
@@ -107,7 +107,7 @@ export default function TrackingSheet() {
                 </Chip>
               ) : (
                 <Chip variant="success" className="sm">
-                  <span className="dot" /> في الطريق
+                  <span className="dot" /> في الطريق لك
                 </Chip>
               )}
             </div>
@@ -123,7 +123,7 @@ export default function TrackingSheet() {
             <motion.div key="weak" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
               <div className="banner info">
                 <WifiOff size={20} />
-                <span className="grow">النت ضعيف. بنعرض آخر مكان وصلنا للكابتن، واللوحة ورمز الأمان زي ما هم.</span>
+                <span className="grow">النت ضعيف. نعرض لك آخر مكان وصلنا للكابتن، واللوحة ورمز الأمان مثل ما هم.</span>
               </div>
             </motion.div>
           )}
@@ -131,7 +131,7 @@ export default function TrackingSheet() {
             <motion.div key="late" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
               <div className="banner warn">
                 <Clock3 size={20} />
-                <span className="grow">الكابتن اتأخر عن ميعاده. الوقت الجديد {etaClock} م، وتقدر تلغي مجانًا دلوقتي.</span>
+                <span className="grow">الكابتن تأخر عن موعده. الوقت الجديد {etaClock} م، وتقدر تلغي مجانًا الحين.</span>
               </div>
             </motion.div>
           )}
@@ -157,14 +157,14 @@ export default function TrackingSheet() {
         {arrived && <SafetyCode emph />}
         <CaptainCard onCall={act.startCall} onChat={() => act.openSheet('chat')} unread={s.unread} />
         {!arrived && <SafetyCode />}
-        {arrived && <div className="note plain">الرحلة هتبدأ لما الكابتن يدخل رمز الأمان</div>}
+        {arrived && <div className="note plain">المشوار يبدأ لما يدخّل الكابتن رمز الأمان</div>}
 
         <div className="row gap-12">
           <Button kind="secondary" size="md" onClick={() => act.openSheet('share')}>
-            <Share2 size={18} /> مشاركة الرحلة
+            <Share2 size={18} /> شارك المشوار
           </Button>
           <Button kind="secondary" size="md" onClick={() => act.openSheet('report')}>
-            <Flag size={18} /> إبلاغ
+            <Flag size={18} /> بلاغ
           </Button>
         </div>
         <div className="row between gap-8" style={{ minHeight: 32 }}>
@@ -191,9 +191,9 @@ function Found() {
           </motion.span>
           <div className="stack">
             <span className="h2" style={{ fontSize: 24, lineHeight: '36px' }}>
-              لقينا لك كابتن
+              أبشر، الكابتن قبل طلبك
             </span>
-            <span className="body-md muted">{CAPTAIN.name} قبل طلبك وجاي لك في {minutesAr(4)}</span>
+            <span className="body-md muted">{CAPTAIN.name} بيوصلك خلال {minutesAr(4)}</span>
           </div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
@@ -201,7 +201,7 @@ function Found() {
         </motion.div>
         <SafetyCode />
         <Button onClick={act.track}>
-          <Navigation size={20} /> تتبع الكابتن
+          <Navigation size={20} /> تابع الكابتن
         </Button>
       </div>
     </Sheet>
@@ -215,23 +215,23 @@ function OnTrip() {
     <Sheet id="ontrip">
       <div className="stack gap-12">
         <div className="stack">
-          <span className="h2">الرحلة بدأت</span>
+          <span className="h2">بدأ المشوار</span>
           <span className="body-md muted">
-            في الطريق لـ {s.dest?.name} · توصل {fmtTime(s.clock + mins * 60)} م
+            في الطريق إلى {s.dest?.name} · توصل {fmtTime(s.clock + mins * 60)} م
           </span>
         </div>
         <CaptainCard />
         <div className="row gap-12">
           <Button kind="secondary" size="md" onClick={() => act.openSheet('share')}>
-            <Share2 size={18} /> مشاركة الرحلة
+            <Share2 size={18} /> شارك المشوار
           </Button>
           <Button kind="secondary" size="md" onClick={() => act.openSheet('safety')}>
             الأمان
           </Button>
         </div>
-        <div className="note plain">رحلة سعيدة. كده خلصت الشاشات المطلوبة في التمرين.</div>
+        <div className="note plain">مشوار سعيد. كذا خلصت الشاشات المطلوبة في التمرين.</div>
         <Button onClick={() => act.restart()}>
-          <RotateCcw size={20} /> جرّب الفلو من الأول
+          <RotateCcw size={20} /> جرّب الفلو من البداية
         </Button>
       </div>
     </Sheet>

@@ -16,7 +16,7 @@ export function RouteSummary({ s }) {
         <div key={st.id} className="route-point">
           <span className="pt stop" />
           <span className="body-md ellipsis">
-            <span className="muted">محطة {i + 1}: </span>
+            <span className="muted">وقفة {i + 1}: </span>
             {st.name}
           </span>
         </div>
@@ -38,7 +38,7 @@ export default function SearchingSheet() {
     <Sheet id="searching">
       <div className="scroll stack gap-12">
         <div className="h2">
-          {s.waitForNotify ? 'لسه بندوّر لك' : 'نبحث لك عن أقرب كابتن'}
+          {s.waitForNotify ? 'للحين ندوّر لك' : 'ندوّر لك أقرب كابتن'}
           <span className="dots" />
         </div>
         <div className="progress loading">
@@ -49,7 +49,7 @@ export default function SearchingSheet() {
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}>
               <div className="banner info">
                 <Bell size={20} />
-                <span className="grow">هنبعتلك إشعار أول ما نلاقي كابتن. تقدر تقفل التطبيق براحتك.</span>
+                <span className="grow">بنرسل لك إشعار أول ما نلقى كابتن. تقدر تقفل التطبيق براحتك.</span>
               </div>
             </motion.div>
           )}
@@ -59,7 +59,7 @@ export default function SearchingSheet() {
           <div className="divider" />
           <div className="facts">
             <div className="fact">
-              <div className="k">نوع الرحلة</div>
+              <div className="k">نوع المشوار</div>
               <div className="v">{typeOf(s.rideType).name}</div>
             </div>
             <div className="fact">
@@ -71,18 +71,18 @@ export default function SearchingSheet() {
               <div className="v">{prefOf(s.captainPref).name}</div>
             </div>
             <div className="fact">
-              <div className="k">التكلفة</div>
+              <div className="k">السعر</div>
               <div className="v num">{fmtPrice(price)}</div>
             </div>
           </div>
         </div>
         <div className="note card">
           {card ? <Lock size={16} /> : <Banknote size={16} />}
-          <span>{card ? `حجزنا ${fmtPrice(price)} مؤقتًا على بطاقتك، وتتخصم بعد الرحلة` : `هتدفع ${fmtPrice(price)} كاش للكابتن في آخر الرحلة`}</span>
+          <span>{card ? `حجزنا ${fmtPrice(price)} مؤقتًا من بطاقتك، وتنخصم بعد المشوار` : `بتدفع ${fmtPrice(price)} كاش للكابتن آخر المشوار`}</span>
         </div>
         <div className="note plain">
           <Info size={16} />
-          <span>الإلغاء مجاني قبل قبول الكابتن لطلبك</span>
+          <span>الإلغاء مجاني قبل ما يقبل الكابتن طلبك</span>
         </div>
       </div>
       <div style={{ height: 12 }} />

@@ -5,20 +5,20 @@ import { fx, isMuted, setMuted, hapticsEnabled, setHaptics, subscribe } from './
 
 const JUMPS = [
   ['splash', 'من البداية'],
-  ['home', '1 · تحديد المكان'],
-  ['confirm', '2 · تأكيد الرحلة'],
+  ['home', '1 · مكان الركوب والوجهة'],
+  ['confirm', '2 · تأكيد المشوار'],
   ['searching', '3 · البحث عن كابتن'],
-  ['tracking', '4 · متابعة الكابتن'],
+  ['tracking', '4 · تابع الكابتن'],
   ['arrived', 'الكابتن وصل'],
-  ['onTrip', 'الرحلة بدأت'],
+  ['onTrip', 'بدأ المشوار'],
 ]
 
 const SCENARIOS = [
-  ['denied', 'الموقع مرفوض', 'يشتغل من أول البداية: «مش دلوقتي» في إذن الموقع'],
-  ['debt', 'عليه مديونية', 'يظهر لما يدوس اطلب'],
-  ['payFail', 'الحجز على البطاقة يفشل', 'لحد ما يغيّر طريقة الدفع'],
-  ['noCaptain', 'مفيش كابتن متاح', 'أثناء البحث: نوع أسرع أو استنى بإشعار'],
-  ['late', 'الكابتن يتأخر', 'وقت جديد، والإلغاء يبقى مجاني'],
+  ['denied', 'الموقع مرفوض', 'يشتغل من البداية: «مو الحين» في إذن الموقع'],
+  ['debt', 'عليه مديونية', 'يطلع لما يضغط اطلب'],
+  ['payFail', 'الحجز على البطاقة يفشل', 'لين يغيّر طريقة الدفع'],
+  ['noCaptain', 'ما فيه كابتن متاح', 'وقت البحث: نوع أسرع أو انتظر بإشعار'],
+  ['late', 'الكابتن يتأخر', 'وقت جديد، والإلغاء يصير مجاني'],
   ['weakNet', 'النت ضعيف', 'آخر موقع ووقت تحديثه'],
 ]
 
@@ -32,7 +32,7 @@ export default function DemoPanel({ onClose }) {
       <div className="row between">
         <div>
           <h3>إيفو · بروتوتايب الراكب</h3>
-          <div className="flow-hint">v9 · كل الزراير جوه الموبايل شغالة. اللوحة دي للعرض بس.</div>
+          <div className="flow-hint">v9 · كل الأزرار داخل الجوال شغّالة. هاللوحة للعرض بس.</div>
         </div>
         {onClose && (
           <button className="icon-btn sm" onClick={onClose} aria-label="قفل">
@@ -64,10 +64,10 @@ export default function DemoPanel({ onClose }) {
       <h4>أحداث</h4>
       <div className="jump">
         <button disabled={s.phase !== 'confirm'} style={{ opacity: s.phase === 'confirm' ? 1 : 0.4 }} onClick={() => (act.expirePrice(), onClose?.())}>
-          خلّي السعر المثبت يخلص
+          خلّ السعر الثابت يخلص
         </button>
         <button disabled={!['found', 'tracking'].includes(s.phase) || s.trip?.arrivedAt} style={{ opacity: ['found', 'tracking'].includes(s.phase) && !s.trip?.arrivedAt ? 1 : 0.4 }} onClick={() => (act.arriveNow(), onClose?.())}>
-          الكابتن يوصل دلوقتي
+          الكابتن يوصل الحين
         </button>
         <button disabled={!s.trip?.arrivedAt || s.phase !== 'tracking'} style={{ opacity: s.trip?.arrivedAt && s.phase === 'tracking' ? 1 : 0.4 }} onClick={() => (act.startOnTrip(), onClose?.())}>
           الكابتن دخّل الرمز
@@ -81,11 +81,11 @@ export default function DemoPanel({ onClose }) {
             onClose?.()
           }}
         >
-          بحث مالوش نتايج
+          بحث بدون نتايج
         </button>
       </div>
 
-      <h4>سرعة الوقت في الرحلة</h4>
+      <h4>سرعة الوقت في المشوار</h4>
       <div className="jump">
         {[1, 6, 20].map((v) => (
           <button key={v} className={s.speed === v ? 'on' : ''} onClick={() => (fx.tap(), set({ speed: v }))}>
@@ -107,7 +107,7 @@ export default function DemoPanel({ onClose }) {
           <Vibrate size={18} />
           <span className="stack">
             <span className="k">اهتزاز</span>
-            <span className="d">بيشتغل على أندرويد. آيفون مش بيسمح بيه من المتصفح.</span>
+            <span className="d">يشتغل على أندرويد. الآيفون ما يسمح فيه من المتصفح.</span>
           </span>
         </span>
         <Toggle on={hapticsEnabled()} />
