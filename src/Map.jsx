@@ -4,6 +4,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { MAP_STYLE } from './data.js'
 import { bounds } from './geo.js'
+import { LANG, onLang } from './i18n.js'
 
 // Real interactive map: MapLibre GL with free OpenStreetMap vector tiles
 // (OpenFreeMap, no key). The camera keeps its subject inside the part of the
@@ -103,7 +104,9 @@ export default function MapView({ camera, padding, markers = [], route, routeKey
         cb.current.onMoveEnd?.({ lng: c.lng, lat: c.lat })
       }
     })
+    const offLang = onLang(() => map.isStyleLoaded() && arabicLabels(map))
     return () => {
+      offLang()
       clearTimeout(timer)
       map.remove()
     }
@@ -234,7 +237,7 @@ function arabicLabels(map) {
   for (const l of style.layers || []) {
     if (l.type === 'symbol' && l.layout && l.layout['text-field']) {
       try {
-        map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:ar'], ['get', 'name']])
+        map.setLayoutProperty(l.id, 'text-field', LANG === 'en' ? ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']] : ['coalesce', ['get', 'name:ar'], ['get', 'name']])
       } catch (e) {
         /* some layers keep their own label */
       }

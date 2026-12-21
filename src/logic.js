@@ -1,4 +1,5 @@
 import { RIDE_TYPES, PROMOS, PAYMENTS, CAPTAIN_PREFS, PLACES } from './data.js'
+import { tr } from './i18n.js'
 
 export const typeOf = (id) => RIDE_TYPES.find((t) => t.id === id)
 export const payOf = (id) => PAYMENTS.find((p) => p.id === id)
@@ -55,5 +56,5 @@ export function normalize(t) {
 export function searchPlaces(q) {
   const n = normalize(q)
   if (!n) return []
-  return PLACES.filter((p) => !p.saved).filter((p) => normalize(p.name + ' ' + p.sub).includes(n))
+  return PLACES.filter((p) => !p.saved).filter((p) => normalize(p.name + ' ' + p.sub + ' ' + tr(p.name) + ' ' + tr(p.sub)).includes(n))
 }

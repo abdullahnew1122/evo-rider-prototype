@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, ShieldCheck, LocateFixed, Settings2, CheckCircle2, Bell } from 'lucide-react'
+import { onLang } from './i18n.js'
 import MapView, { MAP_TOP, PIN_SVG } from './Map.jsx'
 import { AppCtx, IconButton, Frozen } from './ui.jsx'
 import { fx, unlockAudio } from './feedback.js'
@@ -74,6 +75,8 @@ export default function App() {
   sRef.current = s
   const set = useCallback((patch) => setS((p) => ({ ...p, ...(typeof patch === 'function' ? patch(p) : patch) })), [])
   const [sheetH, setSheetH] = useState(360)
+  const [, setLangTick] = useState(0)
+  useEffect(() => onLang(() => setLangTick((n) => n + 1)), [])
   const phoneRef = useRef(null)
   const [phoneH, setPhoneH] = useState(844)
   const [fit, setFit] = useState({ scale: 1, panel: true })
@@ -658,7 +661,7 @@ export default function App() {
             {showBack && (
               <div className="map-actions">
                 <IconButton variant="white" label="رجوع" onClick={onBack} sound={null}>
-                  <ArrowRight size={20} />
+                  <ArrowRight size={20} className="flip-ltr" />
                 </IconButton>
                 {['found', 'tracking'].includes(s.phase) && !s.pick ? (
                   <button className="floating-pill" onClick={() => act.openSheet('safety')}>

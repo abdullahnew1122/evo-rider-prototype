@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { X, Volume2, VolumeX, Vibrate, RotateCcw } from 'lucide-react'
 import { useApp, Toggle } from './ui.jsx'
 import { fx, isMuted, setMuted, hapticsEnabled, setHaptics, subscribe } from './feedback.js'
+import { LANG, setLang, onLang } from './i18n.js'
 
 const JUMPS = [
   ['splash', 'من البداية'],
@@ -26,6 +27,7 @@ export default function DemoPanel({ onClose }) {
   const { s, set, act } = useApp()
   const [, force] = useState(0)
   useEffect(() => subscribe(() => force((n) => n + 1)), [])
+  useEffect(() => onLang(() => force((n) => n + 1)), [])
   const cur = s.phase === 'found' ? 'tracking' : s.phase === 'tracking' && s.trip?.arrivedAt ? 'arrived' : s.phase
   return (
     <div className="demo-panel">
@@ -83,6 +85,18 @@ export default function DemoPanel({ onClose }) {
         >
           بحث بدون نتايج
         </button>
+      </div>
+
+      <h4>اللغة</h4>
+      <div className="jump lang" data-no-tr="">
+        {[
+          ['ar', 'العربية'],
+          ['en', 'English'],
+        ].map(([l, label]) => (
+          <button key={l} lang={l} className={LANG === l ? 'on' : ''} onClick={() => (fx.select(), setLang(l))}>
+            {label}
+          </button>
+        ))}
       </div>
 
       <h4>سرعة الوقت في المشوار</h4>

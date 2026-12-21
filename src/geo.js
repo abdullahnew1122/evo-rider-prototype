@@ -2,6 +2,7 @@
 // Every network call has a timeout and an offline fallback, so the prototype
 // keeps working if a service is slow or down.
 import { OSRM, NOMINATIM, addressAt } from './data.js'
+import { LANG } from './i18n.js'
 
 const R = 6371000
 const rad = (d) => (d * Math.PI) / 180
@@ -127,7 +128,7 @@ export async function reverse(p) {
   const key = `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`
   if (geoCache.has(key)) return geoCache.get(key)
   try {
-    const j = await politely(() => getJSON(`${NOMINATIM}reverse?format=jsonv2&lat=${p.lat}&lon=${p.lng}&zoom=17&addressdetails=1&accept-language=ar`))
+    const j = await politely(() => getJSON(`${NOMINATIM}reverse?format=jsonv2&lat=${p.lat}&lon=${p.lng}&zoom=17&addressdetails=1&accept-language=${LANG}`))
     const a = j.address || {}
     const name = a.road || a.pedestrian || j.name || a.neighbourhood || a.suburb
     if (!name) throw new Error('no name')
@@ -142,7 +143,7 @@ export async function reverse(p) {
 
 export async function searchOnline(q) {
   try {
-    const url = `${NOMINATIM}search?format=jsonv2&q=${encodeURIComponent(q)}&accept-language=ar&countrycodes=sa&viewbox=46.40,25.05,47.05,24.45&bounded=1&limit=6`
+    const url = `${NOMINATIM}search?format=jsonv2&q=${encodeURIComponent(q)}&accept-language=${LANG}&countrycodes=sa&viewbox=46.40,25.05,47.05,24.45&bounded=1&limit=6`
     const j = await politely(() => getJSON(url, 6000))
     return j.map((r) => {
       const parts = (r.display_name || '').split('،').map((x) => x.trim())

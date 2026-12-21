@@ -11,6 +11,7 @@ import {
 } from '../data.js'
 import { basePrice, discount, finalPrice, rawPrice, typeOf, payOf, tripMinutes, tripKm } from '../logic.js'
 import { fx } from '../feedback.js'
+import { tr } from '../i18n.js'
 import { RouteSummary } from './Searching.jsx'
 
 const LOCKED = ['permission', 'priceExpired', 'cancelResult']
@@ -615,7 +616,7 @@ function ShareTrip() {
         {CONTACTS.map((c) => (
           <PlaceRow
             key={c.id}
-            icon={<span className="body-lg-b">{c.name[0]}</span>}
+            icon={<span className="body-lg-b">{tr(c.name)[0]}</span>}
             title={c.name}
             sub={c.sub}
             end={

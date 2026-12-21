@@ -591,3 +591,11 @@ textarea.textarea:focus { border-color: var(--border-selected); background: #fff
     linear-gradient(90deg, transparent 49%, #ffffffaa 49%, #ffffffaa 51%, transparent 51%);
   background-size: 420px 420px, 300px 300px, 120px 120px, 140px 140px;
 }
+
+/* English mode */
+:root[lang='en'] { --font: 'IBM Plex Sans', system-ui, sans-serif; }
+[dir='ltr'] .flip-ltr { transform: scaleX(-1); }
+[dir='ltr'] .bubble.me { align-self: flex-end; }
+[dir='ltr'] .bubble.them { align-self: flex-start; }
+.jump.lang button[lang='ar'] { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+.jump.lang button[lang='en'] { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
