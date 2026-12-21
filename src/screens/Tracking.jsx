@@ -1,6 +1,6 @@
 import React from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Phone, MessageCircle, Share2, Flag, Star, WifiOff, Clock3, CheckCircle2, Navigation, RotateCcw } from 'lucide-react'
+import { Phone, MessageCircle, Share2, Flag, Star, WifiOff, Clock3, CheckCircle2, Navigation, RotateCcw, XCircle } from 'lucide-react'
 import { Sheet, Button, Chip, IconButton, useApp } from '../ui.jsx'
 import { CAPTAIN, fmtPrice, fmtTime, fmtClock, FREE_WAIT_SEC, WAIT_FEE_PER_MIN } from '../data.js'
 import { finalPrice, minutesAr, payOf, tripMinutes } from '../logic.js'
@@ -172,8 +172,8 @@ export default function TrackingSheet() {
           <button className="body-sm muted ellipsis" style={{ textAlign: 'start' }} onClick={() => act.openSheet('tripDetails')}>
             {s.dest?.short} · {fmtPrice(price)} · {payOf(s.payment).name}
           </button>
-          <button className="body-md-m danger" onClick={() => act.askCancel('trip')}>
-            إلغاء
+          <button className="body-md-m danger row gap-8" style={{ flex: 'none' }} onClick={() => act.askCancel('trip')}>
+            <XCircle size={16} /> إلغاء المشوار
           </button>
         </div>
       </div>
@@ -204,6 +204,14 @@ function Found() {
         <Button onClick={act.track}>
           <Navigation size={20} /> تابع الكابتن
         </Button>
+        <div className="row between gap-8" style={{ minHeight: 32 }}>
+          <button className="body-md-m row gap-8" onClick={() => act.openSheet('report')}>
+            <Flag size={16} /> بلاغ
+          </button>
+          <button className="body-md-m danger row gap-8" style={{ flex: 'none' }} onClick={() => act.askCancel('trip')}>
+            <XCircle size={16} /> إلغاء المشوار
+          </button>
+        </div>
       </div>
     </Sheet>
   )
