@@ -593,7 +593,7 @@ export default function App() {
   const visibleH = Math.max(180, phoneH - sheetH)
   // The "أقرب نقطة" pill sits under the top buttons, so the pin centres below it.
   const pillOn = s.phase === 'home' && s.homeMode === 'default' && !s.pick && s.loc === 'granted' && !s.sheet && (s.homeTarget !== 'dest' || !!s.dest)
-  const mapTop = pillOn ? 186 : MAP_TOP
+  const mapTop = MAP_TOP
   const padding = useMemo(() => ({ top: mapTop, bottom: Math.max(0, Math.min(phoneH - mapTop - 70, sheetH)), left: 0, right: 0 }), [phoneH, sheetH, mapTop])
   const pinTop = mapTop + (phoneH - mapTop - padding.bottom) / 2
   const geo = useMemo(() => deriveGeo(s, routeKeyNow), [s, routeKeyNow])
@@ -927,9 +927,9 @@ function NearestPill({ s, act }) {
     >
       {used ? (
         <>
-          <span className="row gap-8 ellipsis">
-            <span className="dot" />
-            {forDest ? `بتنزل عند ${name}` : `الكابتن بيلقاك عند ${name}`}
+          <span className="np-txt">
+            <span className="np-k row gap-4"><span className="dot" />{forDest ? 'بتنزل عند' : 'الكابتن بيلقاك عند'}</span>
+            <span className="np-v ellipsis">{name}</span>
           </span>
           {!forDest && (
             <button className="body-md-m" style={{ textDecoration: 'underline' }} onClick={act.undoMeeting}>
@@ -938,8 +938,11 @@ function NearestPill({ s, act }) {
           )}
         </>
       ) : (
-        <button className="row between grow" onClick={forDest ? act.useNearestDest : act.useMeeting}>
-          <span className="ellipsis">أقرب نقطة: {name} · {MEETING.distance}</span>
+        <button className="np-btn" onClick={forDest ? act.useNearestDest : act.useMeeting}>
+          <span className="np-txt">
+            <span className="np-k">أقرب نقطة · {MEETING.distance}</span>
+            <span className="np-v ellipsis">{name}</span>
+          </span>
           <b>اعتمدها</b>
         </button>
       )}
