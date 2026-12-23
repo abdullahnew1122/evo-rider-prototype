@@ -2,7 +2,7 @@ import React from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Lock, Info, Bell, Banknote } from 'lucide-react'
 import { Sheet, Button, useApp } from '../ui.jsx'
-import { fmtPrice } from '../data.js'
+import { fmtPrice, CANCEL_POLICY } from '../data.js'
 import { finalPrice, typeOf, payOf, prefOf } from '../logic.js'
 
 export function RouteSummary({ s }) {
@@ -82,7 +82,7 @@ export default function SearchingSheet() {
         </div>
         <div className="note plain">
           <Info size={16} />
-          <span>الإلغاء مجاني قبل ما يقبل الكابتن طلبك</span>
+          <span>{CANCEL_POLICY}</span>
         </div>
       </div>
       <div style={{ height: 12 }} />

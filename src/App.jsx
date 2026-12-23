@@ -414,7 +414,7 @@ export default function App() {
           tripT: 0,
           trip: { id: Date.now(), coords, start: 0, dur: TRIP_ETA, total: TRIP_ETA, acceptedAt: 0, late: false, arrivedAt: null, meet, meetName: st.pickup.name },
         })
-        if (st.waitForNotify) push('أبشر، لقينا لك كابتن', `${CAPTAIN.name} قبل طلبك وبيوصلك خلال ${minutesAr(4)}`)
+        if (st.waitForNotify) push('أبشر، لقينا لك كابتن', `${CAPTAIN.name} قبل طلبك وبيوصلك خلال ${minutesAr(Math.round((sRef.current.trip?.dur ?? 240) / 60))}`)
         fx.success()
       },
       track() {
@@ -430,11 +430,11 @@ export default function App() {
         }
         openSheet('cancelReason', { where, free })
       },
-      confirmCancel(where, free) {
+      confirmCancel(where, free, fee = 0) {
         set({ sheetData: { ...sRef.current.sheetData, cancelling: true } })
         setTimeout(() => {
           fx.cancel()
-          set({ sheet: 'cancelResult', sheetData: { where, free }, phase: where === 'search' ? 'confirm' : 'cancelled', trip: null, requesting: false, lockEnd: Date.now() + PRICE_LOCK_SEC * 1000 })
+          set({ sheet: 'cancelResult', sheetData: { where, free, fee }, phase: where === 'search' ? 'confirm' : 'cancelled', trip: null, requesting: false, lockEnd: Date.now() + PRICE_LOCK_SEC * 1000 })
         }, 900)
       },
       afterCancel(goHome) {

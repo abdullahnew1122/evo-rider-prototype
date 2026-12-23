@@ -111,8 +111,12 @@ export const CONTACTS = [
 
 export const QUICK_REPLIES = ['أنا عند البوابة الرئيسية', 'نازل الحين', 'تقدر تنتظرني دقيقتين؟']
 
-export const CANCEL_FEE = 10
-export const FREE_CANCEL_SEC = 120 // sim seconds after acceptance
+// Cancel policy: free for the first 3 minutes after the captain accepts,
+// then 10% of the ride fare.
+export const CANCEL_FEE_PCT = 10
+export const FREE_CANCEL_SEC = 180 // sim seconds after acceptance
+export const cancelFee = (price) => Math.max(1, Math.round((price * CANCEL_FEE_PCT) / 10) / 10)
+export const CANCEL_POLICY = 'الإلغاء مجاني خلال أول 3 دقايق من قبول الكابتن، وبعدها 10% من قيمة المشوار'
 export const FREE_WAIT_SEC = 180 // sim seconds after arrival
 export const WAIT_FEE_PER_MIN = 0.5
 export const PRICE_LOCK_SEC = 299

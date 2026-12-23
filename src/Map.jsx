@@ -66,7 +66,7 @@ export default function MapView({ camera, padding, markers = [], route, routeKey
       pitchWithRotate: false,
       dragRotate: false,
       maxZoom: 18.5,
-      minZoom: 9,
+      minZoom: 6,
       })
     } catch (e) {
       // No WebGL (some in-app browsers, old phones, or WebGL turned off):
@@ -104,7 +104,11 @@ export default function MapView({ camera, padding, markers = [], route, routeKey
         cb.current.onMoveEnd?.({ lng: c.lng, lat: c.lat })
       }
     })
-    const offLang = onLang(() => map.isStyleLoaded() && arabicLabels(map))
+    const offLang = onLang(() => {
+      if (!map.isStyleLoaded()) return
+      arabicLabels(map)
+      if (map.getLayer('landmark-label')) map.setLayoutProperty('landmark-label', 'text-field', ['get', LANG === 'en' ? 'en' : 'ar'])
+    })
     return () => {
       offLang()
       clearTimeout(timer)
@@ -226,7 +230,7 @@ export default function MapView({ camera, padding, markers = [], route, routeKey
 
   return (
     <div className="map-viewport">
-      <div ref={box} className={`map-box ${noMap ? 'no-map' : ''}`} />
+      <div ref={box} className={`map-box ${noMap ? 'no-map' : ''}`}>{noMap && <TileMap camera={camera} padding={padding} />}</div>
       <div className={`map-scrim ${dim ? 'on' : ''}`} />
     </div>
   )
@@ -245,9 +249,126 @@ function arabicLabels(map) {
   }
 }
 
+// Well-known Riyadh landmarks, always labelled so the map reads like the city.
+const LANDMARKS = [
+  { ar: 'برج المملكة', en: 'Kingdom Centre', c: [46.6743, 24.7114] },
+  { ar: 'برج الفيصلية', en: 'Al Faisaliah Tower', c: [46.6853, 24.6904] },
+  { ar: 'رياض بارك', en: 'Riyadh Park', c: [46.6288, 24.756] },
+  { ar: 'مستشفى الملك فيصل التخصصي', en: 'King Faisal Specialist Hospital', c: [46.6758, 24.6713] },
+  { ar: 'جامعة الملك سعود', en: 'King Saud University', c: [46.6271, 24.7225] },
+  { ar: 'النخيل مول', en: 'Al Nakheel Mall', c: [46.713, 24.769] },
+  { ar: 'غرناطة مول', en: 'Granada Mall', c: [46.727, 24.7835] },
+  { ar: 'حديقة الملك عبدالله', en: 'King Abdullah Park', c: [46.7378, 24.6655] },
+  { ar: 'واجهة الرياض', en: 'Riyadh Front', c: [46.744, 24.828] },
+  { ar: 'بوليفارد رياض سيتي', en: 'Boulevard Riyadh City', c: [46.603, 24.769] },
+  { ar: 'مطار الملك خالد الدولي', en: 'King Khalid International Airport', c: [46.6988, 24.9576] },
+]
+
 function addLayers(map) {
   if (map.getSource('route')) return
+  const layers = map.getStyle().layers || []
+  const firstSymbol = layers.find((l) => l.type === 'symbol')?.id
+  const font = layers.find((l) => l.type === 'symbol' && l.layout?.['text-font'])?.layout['text-font'] ?? ['Noto Sans Regular']
+
+  // Street and place names: a little larger, with a clear halo, so they read on a phone.
+  for (const l of layers) {
+    if (l.type !== 'symbol' || !l.layout?.['text-field']) continue
+    const sl = l['source-layer']
+    try {
+      if (sl === 'transportation_name') {
+        map.setLayoutProperty(l.id, 'text-size', ['interpolate', ['linear'], ['zoom'], 12, 11, 15, 13, 17, 15])
+        map.setPaintProperty(l.id, 'text-color', '#2b2d42')
+        map.setPaintProperty(l.id, 'text-halo-color', '#ffffff')
+        map.setPaintProperty(l.id, 'text-halo-width', 1.6)
+      } else if (sl === 'poi') {
+        map.setPaintProperty(l.id, 'text-halo-color', '#ffffff')
+        map.setPaintProperty(l.id, 'text-halo-width', 1.4)
+      }
+    } catch (e) {
+      /* a layer that doesn't take these keeps its own look */
+    }
+  }
+
+  // The route sits under the labels, so street names stay readable on top of it.
   map.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] }, properties: {} } })
-  map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 10 } })
-  map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0b0b3b', 'line-width': 6 } })
+  map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 10 } }, firstSymbol)
+  map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0b0b3b', 'line-width': 6 } }, firstSymbol)
+
+  map.addSource('landmarks', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: LANDMARKS.map((m) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: m.c }, properties: { ar: m.ar, en: m.en } })) },
+  })
+  map.addLayer({ id: 'landmark-dot', type: 'circle', source: 'landmarks', minzoom: 10, paint: { 'circle-radius': 5, 'circle-color': '#2b54e6', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } })
+  if (!map.getStyle().glyphs) return
+  map.addLayer({
+    id: 'landmark-label',
+    type: 'symbol',
+    source: 'landmarks',
+    minzoom: 10,
+    layout: {
+      'text-field': ['get', LANG === 'en' ? 'en' : 'ar'],
+      'text-font': font,
+      'text-size': ['interpolate', ['linear'], ['zoom'], 10, 11, 15, 13],
+      'text-offset': [0, 1.1],
+      'text-anchor': 'top',
+      'text-max-width': 9,
+    },
+    paint: { 'text-color': '#1f3db8', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 },
+  })
+}
+
+// Without WebGL the vector map can't draw, so show real OpenStreetMap tiles
+// (plain images) around the camera's centre: same streets and names, no
+// animation.
+function TileMap({ camera, padding }) {
+  const box = useRef(null)
+  const [size, setSize] = useState({ w: 390, h: 844 })
+  useEffect(() => {
+    const el = box.current?.parentElement
+    if (!el) return
+    const ro = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight }))
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  let center = camera.center
+  let zoom = Math.round(camera.zoom ?? 15)
+  if (camera.fit && camera.fit.length) {
+    const [[w, so], [e, n]] = bounds(camera.fit)
+    center = { lng: (w + e) / 2, lat: (so + n) / 2 }
+    const span = Math.max(e - w, (n - so) * 1.3, 0.002)
+    zoom = Math.max(10, Math.min(16, Math.floor(Math.log2((360 * (size.w / 256)) / span)) - 1))
+  }
+  center = center ?? { lng: 46.6846, lat: 24.6981 }
+  zoom = Math.max(10, Math.min(17, zoom))
+  const n = 2 ** zoom
+  const px = ((center.lng + 180) / 360) * n * 256
+  const latR = (center.lat * Math.PI) / 180
+  const py = ((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2) * n * 256
+  // keep the centre in the part of the screen the sheet leaves visible
+  const top = padding?.top ?? 0
+  const bottom = padding?.bottom ?? 0
+  const cx = size.w / 2
+  const cy = top + (size.h - top - bottom) / 2
+  const x0 = Math.floor((px - cx) / 256)
+  const y0 = Math.floor((py - cy) / 256)
+  const x1 = Math.floor((px - cx + size.w) / 256)
+  const y1 = Math.floor((py - cy + size.h) / 256)
+  const tiles = []
+  for (let x = x0; x <= x1; x++)
+    for (let y = y0; y <= y1; y++)
+      tiles.push(
+        <img
+          key={`${zoom}/${x}/${y}`}
+          alt=""
+          draggable={false}
+          src={`https://tile.openstreetmap.org/${zoom}/${((x % n) + n) % n}/${y}.png`}
+          style={{ position: 'absolute', width: 256, height: 256, left: Math.round(x * 256 - (px - cx)), top: Math.round(y * 256 - (py - cy)) }}
+        />,
+      )
+  return (
+    <div ref={box} className="tile-map">
+      {tiles}
+      <span className="tile-credit">© OpenStreetMap</span>
+    </div>
+  )
 }

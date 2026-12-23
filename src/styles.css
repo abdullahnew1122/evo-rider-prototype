@@ -599,3 +599,11 @@ textarea.textarea:focus { border-color: var(--border-selected); background: #fff
 [dir='ltr'] .bubble.them { align-self: flex-start; }
 .jump.lang button[lang='ar'] { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
 .jump.lang button[lang='en'] { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+
+/* ETA changed after a captain accepted */
+.eta-update { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--bg-highlight-subtle); color: var(--text-primary); font-size: 13px; line-height: 20px; font-weight: 500; }
+.eta-update.compact { padding: 6px 10px; }
+
+.tile-map { position: absolute; inset: 0; overflow: hidden; background: #efece6; }
+.tile-map img { user-select: none; pointer-events: none; }
+.tile-credit { position: absolute; left: 6px; bottom: 6px; font-size: 10px; color: #53556e; background: #ffffffcc; padding: 1px 5px; border-radius: 4px; }

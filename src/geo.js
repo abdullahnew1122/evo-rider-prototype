@@ -3,6 +3,7 @@
 // keeps working if a service is slow or down.
 import { OSRM, NOMINATIM, addressAt } from './data.js'
 import { LANG } from './i18n.js'
+import { BAKED } from './routes-baked.js'
 
 const R = 6371000
 const rad = (d) => (d * Math.PI) / 180
@@ -95,6 +96,22 @@ async function getJSON(url, ms = 7000) {
 
 // ---------- routing (OSRM public demo server) ----------
 const routeCache = new Map()
+// A stored road route for the same two ends (within 250 m), when the live
+// routing service can't be reached.
+function baked(points) {
+  if (points.length !== 2) return null
+  const [a, b] = points
+  for (const r of Object.values(BAKED)) {
+    const s = { lng: r.coords[0][0], lat: r.coords[0][1] }
+    const e = { lng: r.coords[r.coords.length - 1][0], lat: r.coords[r.coords.length - 1][1] }
+    if (distM(a, s) < 250 && distM(b, e) < 250) {
+      const coords = [a, ...r.coords.map(([lng, lat]) => ({ lng, lat })), b]
+      return { coords, km: r.km, min: r.min, real: true }
+    }
+  }
+  return null
+}
+
 export async function route(points) {
   const key = points.map((p) => `${p.lng.toFixed(5)},${p.lat.toFixed(5)}`).join(';')
   if (routeCache.has(key)) return routeCache.get(key)
@@ -105,6 +122,9 @@ export async function route(points) {
     if (!r) throw new Error('no route')
     result = { coords: r.geometry.coordinates.map(([lng, lat]) => ({ lng, lat })), km: r.distance / 1000, min: Math.max(1, Math.round(r.duration / 60)), real: true }
   } catch (e) {
+    result = baked(points)
+  }
+  if (!result) {
     let coords = []
     for (let i = 0; i < points.length - 1; i++) coords = coords.concat(curve(points[i], points[i + 1]).slice(i ? 1 : 0))
     const km = (lineLength(coords) / 1000) * 1.25

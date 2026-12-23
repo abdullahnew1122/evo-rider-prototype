@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Phone, MessageCircle, Share2, Flag, Star, WifiOff, Clock3, CheckCircle2, Navigation, RotateCcw, XCircle } from 'lucide-react'
 import { Sheet, Button, Chip, IconButton, useApp } from '../ui.jsx'
 import { CAPTAIN, fmtPrice, fmtTime, fmtClock, FREE_WAIT_SEC, WAIT_FEE_PER_MIN } from '../data.js'
-import { finalPrice, minutesAr, payOf, tripMinutes } from '../logic.js'
+import { finalPrice, minutesAr, payOf, tripMinutes, typeOf } from '../logic.js'
 import { lineLength } from '../geo.js'
 
 export function CaptainCard({ onCall, onChat, unread }) {
@@ -91,6 +91,8 @@ export default function TrackingSheet() {
             {arrived ? 'الكابتن وصل' : `الكابتن بيوصلك خلال ${minutesAr(mins)}`}
           </motion.div>
         </AnimatePresence>
+
+        {!arrived && s.tripT - tr.start < 60 && !tr.late && <EtaUpdate quoted={typeOf(s.rideType).eta} now={Math.round(tr.dur / 60)} compact />}
 
         {!arrived && (
           <>
@@ -181,8 +183,23 @@ export default function TrackingSheet() {
   )
 }
 
+// The confirm screen quotes the ride type's ETA (3 min for Regular). Once a
+// captain accepts, the ETA comes from where that captain really is, so say
+// plainly that it changed, with the same number the tracking screen shows.
+function EtaUpdate({ quoted, now, compact }) {
+  if (!quoted || quoted === now) return null
+  return (
+    <motion.div className={`eta-update ${compact ? 'compact' : ''}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
+      <Clock3 size={16} />
+      <span className="grow">{`اتحدّث وقت الوصول من ${quoted} لـ ${now} دقايق حسب مكان الكابتن الحين`}</span>
+    </motion.div>
+  )
+}
+
 function Found() {
   const { s, act } = useApp()
+  const quoted = typeOf(s.rideType).eta
+  const capMin = Math.round((s.trip?.dur ?? 240) / 60)
   return (
     <Sheet id="found">
       <div className="stack gap-12">
@@ -194,9 +211,10 @@ function Found() {
             <span className="h2" style={{ fontSize: 24, lineHeight: '36px' }}>
               أبشر، الكابتن قبل طلبك
             </span>
-            <span className="body-md muted">{CAPTAIN.name} بيوصلك خلال {minutesAr(4)}</span>
+            <span className="body-md muted">{`${CAPTAIN.name} بيوصلك خلال ${minutesAr(capMin)}`}</span>
           </div>
         </motion.div>
+        <EtaUpdate quoted={quoted} now={capMin} />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
           <CaptainCard />
         </motion.div>

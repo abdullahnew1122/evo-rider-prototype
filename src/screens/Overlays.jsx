@@ -7,7 +7,7 @@ import {
 import { Button, Chip, IconButton, PlaceRow, Radio, Toggle, useApp, Frozen } from '../ui.jsx'
 import {
   PAYMENTS, PROMOS, CAPTAIN_PREFS, CAPTAIN, CANCEL_REASONS_SEARCH, CANCEL_REASONS_TRIP, REPORT_REASONS, CONTACTS,
-  QUICK_REPLIES, CANCEL_FEE, FREE_CANCEL_SEC, DEBT, fmtPrice, fmtClock, fmtTime, RIDE_TYPES,
+  QUICK_REPLIES, cancelFee, CANCEL_POLICY, FREE_CANCEL_SEC, DEBT, fmtPrice, fmtClock, fmtTime, RIDE_TYPES,
 } from '../data.js'
 import { basePrice, discount, finalPrice, rawPrice, typeOf, payOf, tripMinutes, tripKm } from '../logic.js'
 import { fx } from '../feedback.js'
@@ -439,6 +439,7 @@ function CancelReason() {
   const isOther = sel === reasons.length - 1
   const valid = sel !== null && (!isOther || other.trim().length > 1)
   const freeLeft = where === 'trip' && s.trip ? FREE_CANCEL_SEC - (s.tripT - s.trip.acceptedAt) : 0
+  const fee = cancelFee(finalPrice(s))
   return (
     <div className="stack gap-12">
       <div className="stack">
@@ -455,9 +456,10 @@ function CancelReason() {
         ) : (
           <div className="banner danger">
             <AlertCircle size={20} />
-            <span className="grow">خلصت مهلة الإلغاء المجاني، فبينخصم {fmtPrice(CANCEL_FEE)} رسوم إلغاء</span>
+            <span className="grow">{`خلصت أول 3 دقايق، فبينخصم ${fmtPrice(fee)} رسوم إلغاء (10% من قيمة المشوار)`}</span>
           </div>
         ))}
+      {where === 'trip' && <div className="body-sm muted">{CANCEL_POLICY}</div>}
       <div className="stack gap-8">
         {reasons.map((r, i) => (
           <button key={r} className={`reason-row ${sel === i ? 'selected' : ''}`} onClick={() => (fx.select(), setSel(i))}>
@@ -474,8 +476,8 @@ function CancelReason() {
         </AnimatePresence>
       </div>
       <div className="btn-row">
-        <Button kind="danger" disabled={!valid} loading={cancelling} onClick={() => act.confirmCancel(where, free)} sound="tap">
-          {free ? 'أكّد الإلغاء' : `ألغِ بـ ${fmtPrice(CANCEL_FEE)}`}
+        <Button kind="danger" disabled={!valid} loading={cancelling} onClick={() => act.confirmCancel(where, free, free ? 0 : fee)} sound="tap">
+          {free ? 'أكّد الإلغاء' : `ألغِ بـ ${fmtPrice(fee)}`}
         </Button>
         <Button kind="secondary" onClick={act.closeSheet} disabled={cancelling} sound={null}>
           {where === 'trip' ? 'كمّل المشوار' : 'كمّل الطلب'}
@@ -487,7 +489,7 @@ function CancelReason() {
 
 function CancelResult() {
   const { s, act } = useApp()
-  const { where, free } = s.sheetData
+  const { where, free, fee = 0 } = s.sheetData
   return (
     <div className="stack gap-12" style={{ alignItems: 'center', textAlign: 'center' }}>
       <Hero icon={<CircleSlash size={28} />} tone="warm" />
@@ -497,7 +499,7 @@ function CancelResult() {
           <span className="dot" /> بدون أي رسوم
         </Chip>
       ) : (
-        <Chip variant="danger">انخصم {fmtPrice(CANCEL_FEE)} رسوم إلغاء</Chip>
+        <Chip variant="danger">{`انخصم ${fmtPrice(fee)} رسوم إلغاء`}</Chip>
       )}
       <div className="body-md muted">{s.payment !== 'cash' && free ? 'المبلغ اللي انحجز من بطاقتك بيرجع لك خلال دقايق.' : 'مشكور إنك قلت لنا السبب، هذا يساعدنا نتحسّن.'}</div>
       <Button onClick={() => act.afterCancel(false)} sound={null}>
