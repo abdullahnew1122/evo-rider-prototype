@@ -607,3 +607,5 @@ textarea.textarea:focus { border-color: var(--border-selected); background: #fff
 .tile-map { position: absolute; inset: 0; overflow: hidden; background: #efece6; }
 .tile-map img { user-select: none; pointer-events: none; }
 .tile-credit { position: absolute; left: 6px; bottom: 6px; font-size: 10px; color: #53556e; background: #ffffffcc; padding: 1px 5px; border-radius: 4px; }
+
+.accepted-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; background: var(--bg-success-subtle); flex: none; }

@@ -68,11 +68,12 @@ export function SafetyCode({ emph }) {
 export default function TrackingSheet() {
   const { s, act } = useApp()
   if (s.phase === 'onTrip') return <OnTrip />
-  if (s.phase === 'found') return <Found />
 
   const tr = s.trip
   const remaining = Math.max(0, tr.dur - (s.tripT - tr.start))
   const arrived = !!tr.arrivedAt
+  const welcome = !arrived && Date.now() < (tr.welcomeUntil ?? 0)
+  const TRIP_MIN = Math.round(tr.total / 60)
   const mins = Math.max(1, Math.ceil(remaining / 60))
   const progress = Math.min(1, 1 - remaining / tr.total)
   const km = Math.max(0.1, (lineLength(tr.coords) * (remaining / tr.dur)) / 1000).toFixed(1)
@@ -87,12 +88,26 @@ export default function TrackingSheet() {
     <Sheet id="tracking">
       <div className="scroll stack gap-12">
         <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div key={arrived ? 'arrived' : mins} className="h2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}>
-            {arrived ? 'الكابتن وصل' : `الكابتن بيوصلك خلال ${minutesAr(mins)}`}
-          </motion.div>
+          {welcome ? (
+            <motion.div key="welcome" className="row gap-12" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}>
+              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 14, delay: 0.1 }} className="accepted-ic">
+                <CheckCircle2 size={26} color="var(--icon-success)" />
+              </motion.span>
+              <div className="stack">
+                <span className="h2" style={{ fontSize: 24, lineHeight: '36px' }}>
+                  أبشر، الكابتن قبل طلبك
+                </span>
+                <span className="body-md muted">{`${CAPTAIN.name} بيوصلك خلال ${minutesAr(mins)}`}</span>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div key={arrived ? 'arrived' : mins} className="h2" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}>
+              {arrived ? 'الكابتن وصل' : `الكابتن بيوصلك خلال ${minutesAr(mins)}`}
+            </motion.div>
+          )}
         </AnimatePresence>
 
-        {!arrived && s.tripT - tr.start < 60 && !tr.late && <EtaUpdate quoted={typeOf(s.rideType).eta} now={Math.round(tr.dur / 60)} compact />}
+        <AnimatePresence initial={false}>{!arrived && !tr.late && (Date.now() < (tr.etaNoteUntil ?? 0) || s.tripT - tr.start < 60) && <EtaUpdate key="eta" quoted={typeOf(s.rideType).eta} now={Math.round(TRIP_MIN)} compact />}</AnimatePresence>
 
         {!arrived && (
           <>
@@ -189,49 +204,10 @@ export default function TrackingSheet() {
 function EtaUpdate({ quoted, now, compact }) {
   if (!quoted || quoted === now) return null
   return (
-    <motion.div className={`eta-update ${compact ? 'compact' : ''}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }}>
+    <motion.div className={`eta-update ${compact ? 'compact' : ''}`} initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
       <Clock3 size={16} />
       <span className="grow">{`اتحدّث وقت الوصول من ${quoted} لـ ${now} دقايق حسب مكان الكابتن الحين`}</span>
     </motion.div>
-  )
-}
-
-function Found() {
-  const { s, act } = useApp()
-  const quoted = typeOf(s.rideType).eta
-  const capMin = Math.round((s.trip?.dur ?? 240) / 60)
-  return (
-    <Sheet id="found">
-      <div className="stack gap-12">
-        <motion.div className="row gap-12" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 400, damping: 14, delay: 0.15 }} style={{ display: 'grid', placeItems: 'center', width: 48, height: 48, borderRadius: 24, background: 'var(--bg-success-subtle)', flex: 'none' }}>
-            <CheckCircle2 size={26} color="var(--icon-success)" />
-          </motion.span>
-          <div className="stack">
-            <span className="h2" style={{ fontSize: 24, lineHeight: '36px' }}>
-              أبشر، الكابتن قبل طلبك
-            </span>
-            <span className="body-md muted">{`${CAPTAIN.name} بيوصلك خلال ${minutesAr(capMin)}`}</span>
-          </div>
-        </motion.div>
-        <EtaUpdate quoted={quoted} now={capMin} />
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-          <CaptainCard />
-        </motion.div>
-        <SafetyCode />
-        <Button onClick={act.track}>
-          <Navigation size={20} /> تابع الكابتن
-        </Button>
-        <div className="row between gap-8" style={{ minHeight: 32 }}>
-          <button className="body-md-m row gap-8" onClick={() => act.openSheet('report')}>
-            <Flag size={16} /> بلاغ
-          </button>
-          <button className="body-md-m danger row gap-8" style={{ flex: 'none' }} onClick={() => act.askCancel('trip')}>
-            <XCircle size={16} /> إلغاء المشوار
-          </button>
-        </div>
-      </div>
-    </Sheet>
   )
 }
 

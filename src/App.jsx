@@ -20,6 +20,9 @@ import Overlays, { CallScreen } from './screens/Overlays.jsx'
 import DemoPanel from './DemoPanel.jsx'
 
 const TRIP_ETA = 240 // sim seconds from acceptance to arrival (4 min)
+// Real-time windows after a captain accepts: the acceptance header, then the
+// line saying the arrival time moved from the quoted 3 min to 4.
+const welcome = () => ({ welcomeUntil: Date.now() + 2800, etaNoteUntil: Date.now() + 15000 })
 
 function initialState(scen = {}) {
   return {
@@ -409,10 +412,12 @@ export default function App() {
         const coords = st.capRoute?.coords ?? curve(CAPTAIN_START, meet)
         if (!st.capRoute) route([CAPTAIN_START, meet]).then((r) => set((p) => (p.trip && p.trip.start === 0 && p.tripT < 5 ? { trip: { ...p.trip, coords: r.coords } } : {})))
         set({
-          phase: 'found',
+          // Straight to tracking: the sheet opens on "أبشر، الكابتن قبل طلبك"
+          // for a moment, then becomes the tracking title.
+          phase: 'tracking',
           sheet: null,
           tripT: 0,
-          trip: { id: Date.now(), coords, start: 0, dur: TRIP_ETA, total: TRIP_ETA, acceptedAt: 0, late: false, arrivedAt: null, meet, meetName: st.pickup.name },
+          trip: { id: Date.now(), coords, start: 0, dur: TRIP_ETA, total: TRIP_ETA, acceptedAt: 0, late: false, arrivedAt: null, meet, meetName: st.pickup.name, ...welcome() },
         })
         if (st.waitForNotify) push('أبشر، لقينا لك كابتن', `${CAPTAIN.name} قبل طلبك وبيوصلك خلال ${minutesAr(Math.round((sRef.current.trip?.dur ?? 240) / 60))}`)
         fx.success()
@@ -490,7 +495,7 @@ export default function App() {
         if (phase === 'searching') return set({ ...withDest, phase: 'searching', searchStart: Date.now() })
         const trip = { id: Date.now(), coords: curve(CAPTAIN_START, CURRENT.pos), start: 0, dur: TRIP_ETA, total: TRIP_ETA, acceptedAt: 0, late: false, arrivedAt: null, meet: CURRENT.pos, meetName: CURRENT.name }
         route([CAPTAIN_START, CURRENT.pos]).then((r) => set((p) => (p.trip && p.trip.id === trip.id ? { trip: { ...p.trip, coords: r.coords } } : {})))
-        if (phase === 'tracking') return set({ ...withDest, phase: 'tracking', trip, tripT: 8 })
+        if (phase === 'tracking') return set({ ...withDest, phase: 'tracking', trip: { ...trip, ...welcome() }, tripT: 0 })
         if (phase === 'arrived') return set({ ...withDest, phase: 'tracking', trip, tripT: TRIP_ETA })
         if (phase === 'onTrip') return set({ ...withDest, phase: 'onTrip', trip, tripT: TRIP_ETA, onTripStart: Date.now() })
       },
