@@ -107,7 +107,7 @@ export default function TrackingSheet() {
           )}
         </AnimatePresence>
 
-        <AnimatePresence initial={false}>{!arrived && !tr.late && (Date.now() < (tr.etaNoteUntil ?? 0) || s.tripT - tr.start < 60) && <EtaUpdate key="eta" quoted={typeOf(s.rideType).eta} now={Math.round(TRIP_MIN)} compact />}</AnimatePresence>
+        <AnimatePresence initial={false}>{!arrived && !tr.late && mins >= TRIP_MIN && (Date.now() < (tr.etaNoteUntil ?? 0) || s.tripT - tr.start < 60) && <EtaUpdate key="eta" quoted={typeOf(s.rideType).eta} now={Math.round(TRIP_MIN)} compact />}</AnimatePresence>
 
         {!arrived && (
           <>
